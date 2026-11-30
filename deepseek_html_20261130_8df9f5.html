@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
+<meta name="theme-color" content="#0b1120">
+<title>NeoBank · Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1120; --bg2:#0f172a; --card:#111c30; --card2:#152238; --card3:#1c2b45;
+    --border:#1e2d47; --border-strong:#2a3d5c;
+    --accent:#22c55e; --accent2:#4ade80; --accent-soft:rgba(34,197,94,.12);
+    --blue:#3b82f6; --blue-soft:rgba(59,130,246,.12);
+    --warn:#f59e0b; --warn-soft:rgba(245,158,11,.12);
+    --bad:#ef4444; --bad-soft:rgba(239,68,68,.12);
+    --purple:#a855f7; --purple-soft:rgba(168,85,247,.12);
+    --text:#f1f5f9; --text2:#cbd5e1; --muted:#64748b; --muted2:#94a3b8;
+    --radius:16px; --radius-sm:12px; --radius-xs:8px;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.4);
+    --shadow-lg:0 20px 50px -12px rgba(0,0,0,.7);
+    --ease:cubic-bezier(.4,0,.2,1);
+    --sidebar-w:250px;
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-l:env(safe-area-inset-left,0px);
+    --safe-r:env(safe-area-inset-right,0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:var(--bg2)}
+  ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+
+  /* LAYOUT */
+  .layout{display:flex;min-height:100vh}
+  .sidebar{
+    width:var(--sidebar-w);background:linear-gradient(180deg,var(--bg2),#0c1526);border-right:1px solid var(--border);
+    padding:calc(20px + var(--safe-t)) 14px calc(20px + var(--safe-b));position:fixed;top:0;bottom:0;left:0;overflow-y:auto;z-index:100;
+    transition:transform .3s var(--ease);
+  }
+  .sidebar .brand{
+    display:flex;align-items:center;gap:10px;padding:8px 10px 20px;margin-bottom:8px;
+    border-bottom:1px solid var(--border);
+  }
+  .brand-logo{
+    width:38px;height:38px;border-radius:11px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:20px;color:#0b1120;
+    box-shadow:0 8px 20px -6px rgba(34,197,94,.5);
+  }
+  .brand-text b{font-size:16px;font-weight:800;letter-spacing:-.3px;display:block}
+  .brand-text small{font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
+    color:var(--muted2);font-size:13.5px;font-weight:600;cursor:pointer;
+    transition:all .15s var(--ease);margin-bottom:3px;border:none;background:none;
+    width:100%;text-align:left;min-height:44px;
+  }
+  .nav-item:hover{background:var(--card);color:var(--text)}
+  .nav-item.active{background:var(--accent-soft);color:var(--accent)}
+  .nav-item svg{width:18px;height:18px;flex-shrink:0;stroke-width:2.2}
+  .nav-sep{height:1px;background:var(--border);margin:10px 4px}
+  .nav-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:8px 12px 4px}
+
+  .main{flex:1;margin-left:var(--sidebar-w);padding:20px calc(24px + var(--safe-r)) calc(60px + var(--safe-b)) calc(24px + var(--safe-l));min-width:0}
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-bottom:20px;flex-wrap:wrap;
+    position:sticky;top:0;z-index:50;
+    background:linear-gradient(180deg,rgba(11,17,32,.95),rgba(11,17,32,.85));
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    padding:10px 0;margin-top:calc(-10px + var(--safe-t));
+  }
+  .topbar h1{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+  .topbar .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* BUTTONS */
+  button{
+    padding:10px 14px;border-radius:10px;border:none;font-size:13px;font-weight:600;
+    cursor:pointer;transition:all .15s var(--ease);font-family:inherit;
+    display:inline-flex;align-items:center;gap:6px;justify-content:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b1120;
+    box-shadow:0 4px 12px -2px rgba(34,197,94,.4);min-height:40px;
+    touch-action:manipulation;
+  }
+  button:hover{transform:translateY(-1px);box-shadow:0 6px 16px -2px rgba(34,197,94,.5)}
+  button:active{transform:translateY(0) scale(.98)}
+  button:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+  button.secondary{background:var(--card2);color:var(--text2);border:1px solid var(--border);box-shadow:none}
+  button.secondary:hover{background:var(--card3);border-color:var(--border-strong);box-shadow:none}
+  button.danger{background:linear-gradient(135deg,#ef4444,#f87171);color:#fff;box-shadow:0 4px 12px -2px rgba(239,68,68,.4)}
+  button.warn{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0b1120;box-shadow:0 4px 12px -2px rgba(245,158,11,.4)}
+  button.blue{background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#fff;box-shadow:0 4px 12px -2px rgba(59,130,246,.4)}
+  button.purple{background:linear-gradient(135deg,#a855f7,#c084fc);color:#fff;box-shadow:0 4px 12px -2px rgba(168,85,247,.4)}
+  button.small{padding:7px 11px;font-size:12px;border-radius:8px;min-height:34px}
+  button.icon{padding:8px;width:40px;height:40px;min-height:40px}
+
+  /* INPUTS */
+  input,select,textarea{
+    width:100%;padding:11px 14px;border-radius:10px;
+    border:1px solid var(--border);background:var(--card2);color:var(--text);
+    font-size:14px;outline:none;transition:all .15s var(--ease);font-family:inherit;
+    -webkit-appearance:none;min-height:44px;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--card)}
+  input::placeholder{color:var(--muted)}
+  select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+  select option{background:var(--card2)}
+
+  /* CARDS */
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:20px;margin-bottom:16px;box-shadow:var(--shadow);
+    animation:fadeUp .4s var(--ease) both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card h2{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .card h2 svg{width:18px;height:18px;color:var(--accent);flex-shrink:0}
+
+  /* KPI */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{
+    background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px;position:relative;overflow:hidden;
+    animation:fadeUp .4s var(--ease) both;
+  }
+  .kpi:before{
+    content:"";position:absolute;top:0;right:0;width:90px;height:90px;
+    background:radial-gradient(circle,var(--accent-soft),transparent 70%);border-radius:50%;
+  }
+  .kpi .ic{
+    width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    margin-bottom:12px;background:var(--accent-soft);color:var(--accent);
+  }
+  .kpi .ic svg{width:20px;height:20px;stroke-width:2.2}
+  .kpi .v{font-size:24px;font-weight:800;letter-spacing:-.7px;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.15}
+  .kpi .l{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+  .kpi.blue .ic{background:var(--blue-soft);color:var(--blue)}
+  .kpi.blue:before{background:radial-gradient(circle,var(--blue-soft),transparent 70%)}
+  .kpi.warn .ic{background:var(--warn-soft);color:var(--warn)}
+  .kpi.warn:before{background:radial-gradient(circle,var(--warn-soft),transparent 70%)}
+  .kpi.bad .ic{background:var(--bad-soft);color:var(--bad)}
+  .kpi.bad:before{background:radial-gradient(circle,var(--bad-soft),transparent 70%)}
+  .kpi.purple .ic{background:var(--purple-soft);color:var(--purple)}
+  .kpi.purple:before{background:radial-gradient(circle,var(--purple-soft),transparent 70%)}
+
+  /* GRID */
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+
+  /* CHART */
+  .chart-wrap{position:relative;width:100%;height:220px;margin-top:8px}
+  #activityChart{width:100%;height:100%;display:block}
+
+  /* TABLE */
+  .tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .tbl th{text-align:left;padding:10px 8px;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+  .tbl td{padding:12px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr:hover td{background:var(--card2)}
+  .tbl .actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+  /* BADGES */
+  .badge{display:inline-flex;align-items:center;font-size:10.5px;padding:3px 9px;border-radius:6px;font-weight:700;white-space:nowrap;letter-spacing:.3px}
+  .badge.ok{background:var(--accent-soft);color:var(--accent)}
+  .badge.bad{background:var(--bad-soft);color:var(--bad)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .badge.blue{background:var(--blue-soft);color:var(--blue)}
+  .badge.purple{background:var(--purple-soft);color:var(--purple)}
+  .badge.muted{background:var(--card3);color:var(--muted2)}
+
+  /* TOOLBAR */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  .toolbar input{flex:1;min-width:180px;max-width:340px}
+  .toolbar select{width:auto;min-width:140px}
+
+  /* MODAL */
+  #modalRoot{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:20px}
+  #modalRoot.open{display:flex}
+  #modalRoot:before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeIn .2s}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal{
+    position:relative;background:var(--card);border:1px solid var(--border);border-radius:20px;
+    padding:24px;width:100%;max-width:540px;box-shadow:var(--shadow-lg);
+    animation:modalIn .3s var(--ease);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  @keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+  .modal h3{font-size:18px;font-weight:800;margin-bottom:6px;letter-spacing:-.3px}
+  .modal .sub{font-size:13px;color:var(--muted);margin-bottom:16px;white-space:pre-line}
+  .modal .actions{display:flex;gap:8px;margin-top:16px}
+  .modal .actions button{flex:1}
+
+  /* TOAST */
+  #toastRoot{position:fixed;bottom:calc(20px + var(--safe-b));right:calc(20px + var(--safe-r));z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:360px;width:calc(100% - 40px)}
+  .toast{
+    display:flex;align-items:center;gap:10px;
+    background:var(--card);color:var(--text);border:1px solid var(--border);
+    padding:12px 16px;border-radius:12px;font-size:13.5px;font-weight:500;
+    box-shadow:var(--shadow-lg);animation:toastIn .3s var(--ease);pointer-events:auto;
+  }
+  .toast.out{animation:toastOut .25s var(--ease) forwards}
+  .toast .ic{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .toast.ok .ic{background:var(--accent-soft);color:var(--accent)}
+  .toast.bad .ic{background:var(--bad-soft);color:var(--bad)}
+  .toast.info .ic{background:var(--blue-soft);color:var(--blue)}
+  .toast .ic svg{width:12px;height:12px;stroke-width:3}
+  @keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
+
+  /* RECEIPT */
+  .receipt{background:var(--card2);border-radius:12px;padding:14px;margin:12px 0;border:1px dashed var(--border-strong)}
+  .receipt-head{display:flex;justify-content:space-between;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--border-strong);gap:8px}
+  .receipt-head .shop{font-weight:700}
+  .receipt-head .date{font-size:11px;color:var(--muted);white-space:nowrap}
+  .receipt-item{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;gap:8px}
+  .receipt-item .n{flex:1}
+  .receipt-item .q{color:var(--muted);font-size:11px}
+  .receipt-item .p{font-weight:600;white-space:nowrap}
+  .receipt-total{display:flex;justify-content:space-between;font-size:14px;font-weight:800;padding-top:8px;margin-top:6px;border-top:1px dashed var(--border-strong);color:var(--accent)}
+
+  /* LOGIN */
+  .login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;padding-top:calc(20px + var(--safe-t));padding-bottom:calc(20px + var(--safe-b))}
+  .login-card{
+    background:var(--card);border:1px solid var(--border);border-radius:20px;
+    padding:32px;width:100%;max-width:400px;box-shadow:var(--shadow-lg);
+    animation:modalIn .4s var(--ease);
+  }
+  .login-card .brand-big{
+    display:flex;align-items:center;gap:12px;margin-bottom:24px;justify-content:center;
+  }
+  .login-card .brand-big .brand-logo{width:52px;height:52px;font-size:26px;border-radius:14px}
+  .login-card h1{text-align:center;font-size:20px;margin-bottom:4px;font-weight:800}
+  .login-card .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px}
+
+  /* EMPTY */
+  .empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .empty svg{width:44px;height:44px;opacity:.4}
+  .empty .empty-btn{margin-top:6px}
+
+  /* SKELETON */
+  .skeleton{background:linear-gradient(90deg,var(--card2) 25%,var(--card3) 50%,var(--card2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:8px}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  /* MOBILE */
+  .menu-toggle{
+    display:none;width:42px;height:42px;padding:0;border-radius:11px;
+    background:var(--card2);border:1px solid var(--border);color:var(--text);
+    align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);z-index:99;display:none}
+  .overlay.show{display:block}
+
+  @media(max-width:900px){
+    :root{--sidebar-w:280px}
+    .sidebar{transform:translateX(-100%);width:var(--sidebar-w)}
+    .sidebar.open{transform:translateX(0);box-shadow:var(--shadow-lg)}
+    .main{margin-left:0;padding:16px calc(14px + var(--safe-r)) calc(60px + var(--safe-b)) calc(14px + var(--safe-l))}
+    .menu-toggle{display:flex}
+    .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+    .kpi .v{font-size:20px}
+    .topbar h1{font-size:18px}
+    .card{padding:16px;border-radius:14px}
+    .grid-2{grid-template-columns:1fr}
+    .toolbar input{max-width:none}
+  }
+  @media(max-width:600px){
+    /* Таблицы → карточки */
+    .tbl thead{display:none}
+    .tbl, .tbl tbody, .tbl tr, .tbl td{display:block;width:100%}
+    .tbl tr{background:var(--card2);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--border)}
+    .tbl td{border:none;padding:6px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:right}
+    .tbl td:before{content:attr(data-label);font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:left;flex-shrink:0}
+    .tbl td:first-child{border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:6px;font-size:15px}
+    .tbl td:first-child:before{display:none}
+    .tbl td:first-child b{display:block;text-align:left}
+    .tbl .actions{justify-content:flex-end;padding-top:8px;border-top:1px solid var(--border);margin-top:6px}
+    .tbl .actions:before{display:none}
+    .tbl td:empty{display:none}
+    .tbl-wrap{overflow:visible}
+    .modal{padding:20px;border-radius:16px}
+    .toast{font-size:13px;padding:11px 13px}
+    .topbar{position:static;background:none;backdrop-filter:none;padding:0;margin-bottom:16px}
+  }
+
+  .hidden{display:none!important}
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .muted{color:var(--muted);font-size:12px}
+  .mono{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}
+  .accent{color:var(--accent)}
+  .bad{color:var(--bad)}
+  .loading-line{height:12px;border-radius:6px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="brand-big">
+      <div class="brand-logo">N</div>
+      <div class="brand-text">
+        <b style="font-size:20px">NeoBank</b>
+        <small>Admin Panel</small>
+      </div>
+    </div>
+    <h1>Вход</h1>
+    <div class="sub">Введите пароль администратора</div>
+    <input id="adminPassword" type="password" placeholder="Пароль" autocomplete="current-password" style="margin-bottom:12px">
+    <div id="adminError" style="color:var(--bad);font-size:13px;margin-bottom:8px;min-height:16px"></div>
+    <button id="adminLoginBtn" style="width:100%">Войти</button>
+    <div class="muted" style="text-align:center;margin-top:16px;font-size:11px">NeoBank Admin · v2.1</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appScreen" class="hidden">
+  <div class="overlay" id="overlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">N</div>
+      <div class="brand-text"><b>NeoBank</b><small>Admin</small></div>
+    </div>
+
+    <div class="nav-label">Основное</div>
+    <button class="nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      Дашборд
+    </button>
+    <button class="nav-item" data-view="users">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Пользователи
+    </button>
+    <button class="nav-item" data-view="shops">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9v11h18V9M3 9h18"/></svg>
+      Магазины
+    </button>
+    <button class="nav-item" data-view="invoices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      Счета
+    </button>
+    <button class="nav-item" data-view="promos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>
+      Промокоды
+    </button>
+    <button class="nav-item" data-view="transfers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg>
+      Переводы
+    </button>
+
+    <div class="nav-sep"></div>
+    <div class="nav-label">Система</div>
+    <button class="nav-item" data-view="tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+      Инструменты
+    </button>
+    <button class="nav-item" data-view="log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      Журнал
+    </button>
+    <button class="nav-item" id="logoutNav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      Выйти
+    </button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <button class="menu-toggle" id="menuToggle" aria-label="Меню">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div style="min-width:0">
+          <h1 id="viewTitle">Дашборд</h1>
+          <div class="sub" id="viewSub">Обзор системы</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="secondary small" id="refreshBtn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Обновить
+        </button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="viewDashboard">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+            Активность за 7 дней
+          </h2>
+          <div class="chart-wrap"><canvas id="activityChart"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            Топ-5 по балансу
+          </h2>
+          <div id="topUsers"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9v11h18V9M3 9h18"/></svg>
+            Топ магазинов
+          </h2>
+          <div id="topShops"></div>
+        </div>
+        <div class="card">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            Последние операции
+          </h2>
+          <div id="recentOps"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div id="viewUsers" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <input id="userSearch" placeholder="Поиск по логину или карте...">
+          <select id="userFilter">
+            <option value="all">Все</option>
+            <option value="blocked">Заблокированные</option>
+            <option value="active">Активные</option>
+            <option value="shop">С магазином</option>
+            <option value="noadmin">Без магазина</option>
+          </select>
+          <select id="userSort">
+            <option value="login">По логину</option>
+            <option value="balance">По балансу</option>
+            <option value="createdAt">По дате</option>
+          </select>
+        </div>
+        <div id="userList"></div>
+      </div>
+    </div>
+
+    <!-- SHOPS -->
+    <div id="viewShops" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <input id="shopSearch" placeholder="Поиск по названию или владельцу...">
+          <select id="shopSort">
+            <option value="name">По названию</option>
+            <option value="revenue">По выручке</option>
+            <option value="createdAt">По дате</option>
+          </select>
+          <button class="secondary small" id="shopBulkRename">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>
+            Массовое переименование
+          </button>
+        </div>
+        <div id="shopList"></div>
+      </div>
+    </div>
+
+    <!-- INVOICES -->
+    <div id="viewInvoices" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <input id="invSearch" placeholder="Поиск по коду, магазину, покупателю...">
+          <select id="invFilter">
+            <option value="all">Все</option>
+            <option value="pending">Ожидают</option>
+            <option value="paid">Оплачены</option>
+            <option value="refunded">Возвраты</option>
+            <option value="expired">Истекли</option>
+            <option value="cancelled">Отменены</option>
+          </select>
+        </div>
+        <div id="invList"></div>
+      </div>
+    </div>
+
+    <!-- PROMOS -->
+    <div id="viewPromos" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Создать промокод</h2>
+          <input id="promoCodeInput" placeholder="Код (HELLO100)" style="margin-bottom:8px">
+          <input id="promoAmountInput" type="number" placeholder="Сумма ₽" style="margin-bottom:8px">
+          <div id="promoAdminMsg" style="color:var(--bad);font-size:13px;margin-bottom:8px;min-height:16px"></div>
+          <button id="promoCreateBtn" style="width:100%">Создать</button>
+        </div>
+        <div class="card">
+          <h2>Массовое создание</h2>
+          <input id="bulkPromoCount" type="number" placeholder="Количество" value="10" style="margin-bottom:8px">
+          <input id="bulkPromoAmount" type="number" placeholder="Сумма каждого ₽" value="100" style="margin-bottom:8px">
+          <input id="bulkPromoPrefix" placeholder="Префикс (GIFT)" value="GIFT" style="margin-bottom:8px">
+          <button id="bulkPromoCreateBtn" class="purple" style="width:100%">Создать пачку</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="promoSearch" placeholder="Поиск по коду...">
+          <button class="danger small" id="promoDeleteUsed">Удалить использованные</button>
+        </div>
+        <div id="promoList"></div>
+      </div>
+    </div>
+
+    <!-- TRANSFERS -->
+    <div id="viewTransfers" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <input id="trSearch" placeholder="Поиск по from, to, комментарию...">
+          <select id="trFilter">
+            <option value="all">Все</option>
+            <option value="transfer">Переводы</option>
+            <option value="payment">Оплаты</option>
+            <option value="refund">Возвраты</option>
+          </select>
+        </div>
+        <div id="trList"></div>
+      </div>
+    </div>
+
+    <!-- TOOLS -->
+    <div id="viewTools" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Массовые действия</h2>
+          <button class="warn" id="toolBonusAll" style="width:100%;margin-bottom:8px">Бонус всем +100 ₽</button>
+          <button class="secondary" id="toolResetAll" style="width:100%;margin-bottom:8px">Сбросить балансы</button>
+          <button class="danger" id="toolBlockAll" style="width:100%;margin-bottom:8px">Заблокировать всех</button>
+          <button class="secondary" id="toolUnblockAll" style="width:100%">Разблокировать всех</button>
+        </div>
+        <div class="card">
+          <h2>Массовое переименование магазинов</h2>
+          <input id="bulkShopPrefix" placeholder="Префикс (напр. 'ООО ')" style="margin-bottom:8px">
+          <input id="bulkShopSuffix" placeholder="Суффикс (напр. ' Store')" style="margin-bottom:8px">
+          <button class="blue" id="bulkShopRenameBtn" style="width:100%">Применить ко всем</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Очистка данных</h2>
+          <input id="cleanupDays" type="number" placeholder="Старше дней" value="30" style="margin-bottom:8px">
+          <button class="secondary" id="cleanupInvoices" style="width:100%;margin-bottom:8px">Удалить старые счета</button>
+          <button class="secondary" id="cleanupTransfers" style="width:100%">Удалить старые переводы</button>
+        </div>
+        <div class="card">
+          <h2>Экспорт</h2>
+          <button class="blue" id="exportAll" style="width:100%;margin-bottom:8px">Экспорт всей БД в JSON</button>
+          <button class="secondary" id="exportPromos" style="width:100%;margin-bottom:8px">Экспорт промокодов</button>
+          <button class="secondary" id="exportUsers" style="width:100%;margin-bottom:8px">Экспорт пользователей</button>
+          <button class="purple" id="loadDemoBtn" style="width:100%">Загрузить демо-данные</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG -->
+    <div id="viewLog" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <h2 style="margin:0">Журнал действий</h2>
+          <button class="danger small" id="clearLog">Очистить</button>
+        </div>
+        <div id="logList"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toastRoot"></div>
+<div id="modalRoot"><div class="modal" id="modalContent"></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, update, remove, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyzXUbPvnS-4_9Zm8k7mQRQctKwqySUc4",
+  authDomain: "bank-ed55d.firebaseapp.com",
+  databaseURL: "https://bank-ed55d-default-rtdb.firebaseio.com",
+  projectId: "bank-ed55d",
+  storageBucket: "bank-ed55d.firebasestorage.app",
+  messagingSenderId: "1014013360833",
+  appId: "1:1014013360833:web:660b0ea7f1d304268ab240"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const ADMIN_PASSWORD = "2012";
+const SESSION_KEY = "neobank_admin_v2";
+const LOG_KEY = "neobank_admin_log";
+const SESSION_TTL = 24 * 3600 * 1000;
+
+const $ = id => document.getElementById(id);
+const show = el => el.classList.remove('hidden');
+const hide = el => el.classList.add('hidden');
+const fmtCard = n => (n||"").replace(/(\d{4})(?=\d)/g,"$1 ");
+const fmtDate = ts => ts ? new Date(ts).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "—";
+const fmtMoney = n => (n||0).toLocaleString("ru-RU") + " ₽";
+const escapeHtml = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeId = s => String(s??"").replace(/[^a-zA-Z0-9_-]/g,"_");
+const log = (...a) => console.log("[NeoBank]", ...a);
+const logErr = (...a) => console.error("[NeoBank ERROR]", ...a);
+
+async function sha256(str){
+  const b = new TextEncoder().encode(str);
+  if(crypto?.subtle){
+    try{
+      const h = await crypto.subtle.digest("SHA-256",b);
+      return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    }catch{}
+  }
+  let hash = 0;
+  for(let i=0;i<str.length;i++){ hash = ((hash<<5)-hash+str.charCodeAt(i))|0; }
+  return "fb_" + Math.abs(hash).toString(16);
+}
+
+function debounce(fn, ms=250){
+  let t;
+  return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); };
+}
+
+/* ---------- LOG ---------- */
+function logAction(action, detail){
+  try{
+    const l = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+    l.unshift({ts: Date.now(), action, detail});
+    localStorage.setItem(LOG_KEY, JSON.stringify(l.slice(0, 300)));
+  }catch{}
+  try{ set(ref(db,`admin_log/${Date.now()}_${Math.random().toString(36).slice(2,8)}`), {action, detail, ts: Date.now()}).catch(()=>{}); }catch{}
+}
+
+/* ---------- TOAST ---------- */
+function toast(msg, kind="ok"){
+  const root = $("toastRoot");
+  const t = document.createElement("div");
+  t.className = "toast " + kind;
+  const ic = kind === "bad"
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`
+    : kind === "info"
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+  t.innerHTML = `<div class="ic">${ic}</div><span>${escapeHtml(msg)}</span>`;
+  root.appendChild(t);
+  setTimeout(()=>{ t.classList.add("out"); setTimeout(()=>t.remove(),250); }, kind==="bad"?6000:3000);
+}
+
+/* ---------- MODAL ---------- */
+let modalResolve = null;
+function openModal(html){
+  $("modalContent").innerHTML = html;
+  $("modalRoot").classList.add("open");
+  $("modalRoot").onclick = e => { if(e.target === $("modalRoot")) closeModal(null); };
+  return new Promise(res => { modalResolve = res; });
+}
+function closeModal(val){
+  $("modalRoot").classList.remove("open");
+  if(modalResolve){ modalResolve(val); modalResolve = null; }
+}
+async function askText(title, sub, placeholder="", value=""){
+  openModal(`
+    <h3>${escapeHtml(title)}</h3>
+    <div class="sub">${escapeHtml(sub||"")}</div>
+    <input id="modalInput" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(value)}" autofocus>
+    <div class="actions">
+      <button class="secondary" id="modalCancel">Отмена</button>
+      <button id="modalOk">ОК</button>
+    </div>`);
+  const input = $("modalInput");
+  setTimeout(()=>{ input.focus(); input.select?.(); },60);
+  return new Promise(res=>{
+    $("modalCancel").onclick = () => { closeModal(null); res(null); };
+    $("modalOk").onclick = () => { const v = input.value.trim(); closeModal(v); res(v); };
+    input.addEventListener("keydown", e => { if(e.key==="Enter"){ $("modalOk").click(); } });
+  });
+}
+async function askNumber(title, sub, placeholder="Сумма"){
+  openModal(`
+    <h3>${escapeHtml(title)}</h3>
+    <div class="sub">${escapeHtml(sub||"")}</div>
+    <input id="modalInput" type="number" inputmode="numeric" placeholder="${escapeHtml(placeholder)}" autofocus>
+    <div class="actions">
+      <button class="secondary" id="modalCancel">Отмена</button>
+      <button id="modalOk">ОК</button>
+    </div>`);
+  const input = $("modalInput");
+  setTimeout(()=>input.focus(),60);
+  return new Promise(res=>{
+    $("modalCancel").onclick = () => { closeModal(null); res(null); };
+    $("modalOk").onclick = () => {
+      const v = input.value.trim();
+      if(v === "" || isNaN(parseInt(v))){ toast("Введите число","bad"); return; }
+      closeModal(parseInt(v)); res(parseInt(v));
+    };
+    input.addEventListener("keydown", e => { if(e.key==="Enter"){ $("modalOk").click(); } });
+  });
+}
+async function askConfirm(title, sub, okText="ОК", kind="danger"){
+  openModal(`
+    <h3>${escapeHtml(title)}</h3>
+    <div class="sub">${escapeHtml(sub||"")}</div>
+    <div class="actions">
+      <button class="secondary" id="modalCancel">Отмена</button>
+      <button class="${kind}" id="modalOk">${escapeHtml(okText)}</button>
+    </div>`);
+  return new Promise(res=>{
+    $("modalCancel").onclick = () => { closeModal(null); res(false); };
+    $("modalOk").onclick = () => { closeModal(true); res(true); };
+  });
+}
+
+/* ---------- LOGIN ---------- */
+$("adminLoginBtn").onclick = () => {
+  $("adminError").textContent = "";
+  if($("adminPassword").value === ADMIN_PASSWORD){
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ts: Date.now()}));
+    $("adminPassword").value = "";
+    enterAdmin();
+    logAction("login", "Вход в админку");
+  } else {
+    $("adminError").textContent = "Неверный пароль";
+  }
+};
+$("adminPassword").addEventListener("keydown", e => { if(e.key === "Enter") $("adminLoginBtn").click(); });
+
+(function checkSession(){
+  try{
+    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+    if(!raw) return;
+    const {ts} = JSON.parse(raw);
+    if(Date.now() - ts < SESSION_TTL) enterAdmin();
+    else { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); }
+  }catch{}
+})();
+
+function enterAdmin(){
+  hide($("loginScreen")); show($("appScreen"));
+  renderSkeletons();
+  startListeners();
+  // Проверка: если через 4 сек данных нет — показать баннер
+  setTimeout(()=>{
+    if(!dataReady.users){
+      showDataAlert("Данные не приходят из Firebase за 4 секунды. Возможные причины: правила безопасности Realtime Database запрещают чтение, нет сети, или база пуста. Нажми «Проверить подключение» или «Демо-данные».");
+    }
+  }, 4000);
+}
+
+$("logoutNav").onclick = async () => {
+  if(!await askConfirm("Выйти?", "Сессия будет завершена.", "Выйти")) return;
+  sessionStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(SESSION_KEY);
+  stopListeners();
+  location.reload();
+};
+
+/* ---------- NAV ---------- */
+const VIEWS = {
+  dashboard: {title: "Дашборд", sub: "Обзор системы"},
+  users: {title: "Пользователи", sub: "Управление аккаунтами"},
+  shops: {title: "Магазины", sub: "Терминалы и выручка"},
+  invoices: {title: "Счета", sub: "Выставленные и оплаченные"},
+  promos: {title: "Промокоды", sub: "Создание и управление"},
+  transfers: {title: "Переводы", sub: "Все транзакции"},
+  tools: {title: "Инструменты", sub: "Массовые операции и экспорт"},
+  log: {title: "Журнал", sub: "Действия администратора"},
+};
+document.querySelectorAll(".nav-item[data-view]").forEach(btn=>{
+  btn.onclick = () => {
+    document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const view = btn.dataset.view;
+    Object.keys(VIEWS).forEach(v=>hide($("view" + v.charAt(0).toUpperCase() + v.slice(1))));
+    show($("view" + view.charAt(0).toUpperCase() + view.slice(1)));
+    $("viewTitle").textContent = VIEWS[view].title;
+    $("viewSub").textContent = VIEWS[view].sub;
+    if(view === "dashboard"){ loadDashboard(); setTimeout(drawActivityChart, 30); }
+    if(view === "log") renderLog();
+    if(view === "users") renderUsers();
+    if(view === "shops") renderShops();
+    if(view === "invoices") renderInvoices();
+    if(view === "promos") renderPromos();
+    if(view === "transfers") renderTransfers();
+    if(window.innerWidth <= 900) closeSidebar();
+  };
+});
+function closeSidebar(){ $("sidebar").classList.remove("open"); $("overlay").classList.remove("show"); }
+$("menuToggle").onclick = () => {
+  $("sidebar").classList.add("open");
+  $("overlay").classList.add("show");
+};
+$("overlay").onclick = closeSidebar;
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    if($("modalRoot").classList.contains("open")) closeModal(null);
+    else closeSidebar();
+  }
+});
+
+$("refreshBtn").onclick = async () => {
+  renderSkeletons();
+  toast("Читаю данные из Firebase...", "info");
+  const ok = await forceReloadFromFirebase();
+  if(ok) toast("Обновлено", "ok");
+};
+
+/* ---------- SKELETONS ---------- */
+function renderSkeletons(){
+  $("kpiGrid").innerHTML = Array(8).fill(0).map(()=>`
+    <div class="kpi"><div class="ic skeleton" style="width:40px;height:40px"></div><div class="v skeleton loading-line" style="width:60%;height:22px;margin-bottom:6px"></div><div class="l skeleton loading-line" style="width:80%"></div></div>
+  `).join("");
+  $("userList").innerHTML = `<div class="tbl-wrap"><table class="tbl"><tbody>${Array(6).fill(0).map(()=>`<tr><td colspan="6"><div class="skeleton loading-line" style="height:18px"></div></td></tr>`).join("")}</tbody></table></div>`;
+  $("shopList").innerHTML = `<div class="skeleton loading-line" style="height:200px"></div>`;
+  $("invList").innerHTML = `<div class="skeleton loading-line" style="height:200px"></div>`;
+  $("promoList").innerHTML = `<div class="skeleton loading-line" style="height:200px"></div>`;
+  $("trList").innerHTML = `<div class="skeleton loading-line" style="height:200px"></div>`;
+}
+
+/* ---------- STATE ---------- */
+let allUsers = {}, allShops = {}, allInvoices = {}, allPromos = {}, allTransfers = {};
+let unsubUsers=null, unsubShops=null, unsubInv=null, unsubPromos=null, unsubTransfers=null;
+let dataReady = {users:false, shops:false, invoices:false, promos:false, transfers:false};
+
+function startListeners(){
+  stopListeners();
+  log("startListeners()");
+  unsubUsers = onValue(ref(db,"users"),
+    s=>{ allUsers = s.val()||{}; dataReady.users=true; log("users →", Object.keys(allUsers).length, "записей"); renderUsers(); loadDashboard(); },
+    e=>{ logErr("users subscribe", e); showDataAlert("Ошибка чтения users: " + e.message); }
+  );
+  unsubShops = onValue(ref(db,"shops"),
+    s=>{ allShops = s.val()||{}; dataReady.shops=true; log("shops →", Object.keys(allShops).length); renderShops(); loadDashboard(); },
+    e=>{ logErr("shops subscribe", e); }
+  );
+  unsubInv = onValue(ref(db,"invoices"),
+    s=>{ allInvoices = s.val()||{}; dataReady.invoices=true; log("invoices →", Object.keys(allInvoices).length); renderInvoices(); renderShops(); loadDashboard(); },
+    e=>{ logErr("invoices subscribe", e); }
+  );
+  unsubPromos = onValue(ref(db,"promocodes"),
+    s=>{ allPromos = s.val()||{}; dataReady.promos=true; log("promocodes →", Object.keys(allPromos).length); renderPromos(); loadDashboard(); },
+    e=>{ logErr("promocodes subscribe", e); }
+  );
+  unsubTransfers = onValue(ref(db,"transfers"),
+    s=>{ allTransfers = s.val()||{}; dataReady.transfers=true; log("transfers →", Object.keys(allTransfers).length); renderTransfers(); renderRecentOps(); loadDashboard(); },
+    e=>{ logErr("transfers subscribe", e); }
+  );
+}
+function stopListeners(){
+  if(unsubUsers) unsubUsers(); if(unsubShops) unsubShops();
+  if(unsubInv) unsubInv(); if(unsubPromos) unsubPromos();
+  if(unsubTransfers) unsubTransfers();
+  unsubUsers=unsubShops=unsubInv=unsubPromos=unsubTransfers=null;
+}
+
+/* ---------- ALERT BANNER ---------- */
+function showDataAlert(msg){
+  let el = $("dataAlert");
+  if(!el){
+    el = document.createElement("div");
+    el.id = "dataAlert";
+    el.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20000;max-width:560px;width:calc(100% - 24px);background:#7f1d1d;border:1px solid #ef4444;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px;line-height:1.5";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-start">
+    <div style="flex:1">${escapeHtml(msg)}</div>
+    <button id="alertClose" style="background:rgba(255,255,255,.15);color:#fff;box-shadow:none;padding:4px 8px;min-height:auto;font-size:12px">×</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+    <button id="alertCheck" class="small" style="background:#fff;color:#7f1d1d">Проверить подключение</button>
+    <button id="alertDemo" class="small" style="background:#a855f7;color:#fff">Демо-данные</button>
+  </div>`;
+  $("alertClose").onclick = () => el.remove();
+  $("alertCheck").onclick = async () => { el.remove(); await forceReloadFromFirebase(); };
+  $("alertDemo").onclick = () => { el.remove(); loadDemoData(); };
+}
+
+/* ---------- FORCE RELOAD (get вместо onValue) ---------- */
+async function forceReloadFromFirebase(){
+  log("forceReloadFromFirebase()");
+  try{
+    const [u,s,i,p,t] = await Promise.all([
+      get(ref(db,"users")),
+      get(ref(db,"shops")),
+      get(ref(db,"invoices")),
+      get(ref(db,"promocodes")),
+      get(ref(db,"transfers")),
+    ]);
+    allUsers = u.val()||{};
+    allShops = s.val()||{};
+    allInvoices = i.val()||{};
+    allPromos = p.val()||{};
+    allTransfers = t.val()||{};
+    dataReady = {users:true, shops:true, invoices:true, promos:true, transfers:true};
+    log("RELOAD:", {users:Object.keys(allUsers).length, shops:Object.keys(allShops).length, invoices:Object.keys(allInvoices).length, promos:Object.keys(allPromos).length, transfers:Object.keys(allTransfers).length});
+    loadDashboard(); renderUsers(); renderShops(); renderInvoices(); renderPromos(); renderTransfers(); renderRecentOps();
+    return true;
+  }catch(e){
+    logErr("forceReload", e);
+    showDataAlert("Не удалось прочитать Firebase: " + e.message + ". Проверь правила Realtime Database (Rules) — скорее всего закрыт доступ на чтение. Для теста поставь:\n{\n  \"rules\": {\n    \".read\": true,\n    \".write\": true\n  }\n}");
+    return false;
+  }
+}
+
+/* ---------- DEMO DATA (по одному пути, с логами) ---------- */
+async function loadDemoData(){
+  if(!await askConfirm("Загрузить демо-данные?", "Создам тестовых пользователей, магазины, счета, промокоды, переводы. Существующее не удаляю.", "Загрузить", "purple")) return;
+  toast("Создаю демо-данные...", "info");
+  const now = Date.now();
+  const writes = [];
+  const demoUsers = {
+    "alice":    {balance: 12500, card: "4000123412341234", createdAt: now - 86400000*30, blocked: false},
+    "bob":      {balance: 8700,  card: "4000567856785678", createdAt: now - 86400000*20, blocked: false},
+    "charlie":  {balance: 3200,  card: "4000901290129012", createdAt: now - 86400000*15, blocked: false},
+    "diana":    {balance: 54000, card: "4000345634563456", createdAt: now - 86400000*10, blocked: false},
+    "eve":      {balance: 950,   card: "4000789078907890", createdAt: now - 86400000*5,  blocked: true},
+    "shop_tech":{balance: 45000, card: "4000111122223333", createdAt: now - 86400000*40, blocked: false},
+    "shop_food":{balance: 23000, card: "4000444455556666", createdAt: now - 86400000*35, blocked: false},
+  };
+  for(const [login,u] of Object.entries(demoUsers)){
+    writes.push({path:`users/${login}`, data:u, label:`user ${login}`});
+  }
+  const demoShops = {
+    "shop_tech": {name: "Tech Store", owner: "shop_tech", createdAt: now - 86400000*40},
+    "shop_food": {name: "Food Market", owner: "shop_food", createdAt: now - 86400000*35},
+  };
+  for(const [login,s] of Object.entries(demoShops)){
+    writes.push({path:`shops/${login}`, data:s, label:`shop ${login}`});
+  }
+  const invs = [
+    {code:"INV-001", data:{shop:"shop_tech", shopName:"Tech Store", amount: 2500, status:"paid", paidBy:"alice", createdAt: now-86400000*3, items:[{name:"Наушники",qty:1,price:2500}]}},
+    {code:"INV-002", data:{shop:"shop_food", shopName:"Food Market", amount: 800, status:"paid", paidBy:"bob", createdAt: now-86400000*2, items:[{name:"Продукты",qty:1,price:800}]}},
+    {code:"INV-003", data:{shop:"shop_tech", shopName:"Tech Store", amount: 15000, status:"pending", createdAt: now-86400000*1}},
+    {code:"INV-004", data:{shop:"shop_food", shopName:"Food Market", amount: 300, status:"refunded", paidBy:"charlie", createdAt: now-86400000*4, items:[{name:"Кофе",qty:2,price:150}]}},
+  ];
+  for(const i of invs) writes.push({path:`invoices/${i.code}`, data:i.data, label:`invoice ${i.code}`});
+  const promos = [
+    {code:"HELLO100", data:{amount: 100, createdAt: now-86400000*7, usedBy: {alice: true}}},
+    {code:"GIFT-ABC123", data:{amount: 500, createdAt: now-86400000*6}},
+    {code:"WELCOME", data:{amount: 200, createdAt: now-86400000*5}},
+  ];
+  for(const p of promos) writes.push({path:`promocodes/${p.code}`, data:p.data, label:`promo ${p.code}`});
+  const trs = [
+    {id:"demo_t1", data:{from:"alice", to:"bob", amount: 1500, ts: now-86400000*3, type:"transfer", comment:"Долг"}},
+    {id:"demo_t2", data:{from:"bob", to:"shop_tech", amount: 2500, ts: now-86400000*2, type:"payment", comment:"Покупка"}},
+    {id:"demo_t3", data:{from:"shop_food", to:"charlie", amount: 300, ts: now-86400000*1, type:"refund", comment:"Возврат"}},
+    {id:"demo_t4", data:{from:"diana", to:"eve", amount: 1000, ts: now-3600000*5, type:"transfer", comment:"Подарок"}},
+  ];
+  for(const t of trs) writes.push({path:`transfers/${t.id}`, data:t.data, label:`transfer ${t.id}`});
+
+  // пишем по одному, ловим ошибки
+  const errors = [];
+  let ok = 0;
+  for(const w of writes){
+    try{
+      await set(ref(db, w.path), w.data);
+      ok++;
+      log("WRITE OK", w.label);
+    }catch(e){
+      errors.push({label: w.label, error: e.message});
+      logErr("WRITE FAIL", w.label, e.message);
+    }
+  }
+  log(`DEMO: ${ok}/${writes.length} записано, ошибок: ${errors.length}`, errors);
+
+  if(errors.length){
+    showDataAlert(`Записано ${ok}/${writes.length}. Ошибки: ${errors.slice(0,3).map(e=>e.label+": "+e.error).join(" | ")}. Скорее всего правила Realtime Database запрещают запись. Поставь в Firebase Console → Realtime Database → Rules:\n{\n  "rules": {\n    ".read": true,\n    ".write": true\n  }\n}`);
+    toast(`Записано ${ok}/${writes.length}. Ошибки в консоли.`, "bad");
+  } else {
+    toast(`Готово: ${ok} записей`);
+  }
+
+  // Принудительно перечитываем и обновляем UI
+  await forceReloadFromFirebase();
+}
+
+/* ============ DASHBOARD ============ */
+function loadDashboard(){
+  const users = allUsers, invoices = allInvoices, shops = allShops, promos = allPromos, transfers = allTransfers;
+
+  const totalUsers = Object.keys(users).length;
+  let totalBalance = 0, blocked = 0;
+  for(const l in users){ totalBalance += users[l].balance || 0; if(users[l].blocked) blocked++; }
+
+  const invArr = Object.values(invoices);
+  const paidInvs = invArr.filter(i=>i.status === "paid");
+  const refundedInvs = invArr.filter(i=>i.status === "refunded");
+  const pendingInvs = invArr.filter(i=>i.status === "pending");
+  const totalRevenue = paidInvs.reduce((s,i)=>s+(i.amount||0),0);
+
+  const shopsCount = Object.keys(shops).length;
+  const promosCount = Object.keys(promos).length;
+
+  if(totalUsers === 0 && shopsCount === 0 && invArr.length === 0){
+    $("kpiGrid").innerHTML = `
+      <div class="card" style="grid-column:1/-1;text-align:center;padding:40px 20px">
+        <div style="font-size:18px;font-weight:800;margin-bottom:8px">База пуста</div>
+        <div class="muted" style="margin-bottom:16px">Зарегистрируйся в основном приложении NeoBank, либо загрузи демо-данные, чтобы увидеть интерфейс. Если данные точно есть, но не видны — нажми «Реальные данные» (принудительное чтение из Firebase).</div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button class="purple" id="demoFromEmpty">Демо-данные</button>
+          <button class="secondary" id="realFromEmpty">Реальные данные</button>
+        </div>
+        <div id="emptyCheckMsg" class="muted" style="margin-top:12px;font-size:12px"></div>
+      </div>`;
+    $("demoFromEmpty")?.addEventListener("click", loadDemoData);
+    $("realFromEmpty")?.addEventListener("click", async () => {
+      $("emptyCheckMsg").textContent = "Читаю...";
+      const ok = await forceReloadFromFirebase();
+      $("emptyCheckMsg").textContent = ok ? "Прочитано. Если всё ещё пусто — в базе реально нет users/shops/invoices." : "Ошибка чтения — смотри баннер сверху.";
+    });
+    $("topUsers").innerHTML = "<div class='empty'><div>Нет пользователей</div></div>";
+    $("topShops").innerHTML = "<div class='empty'><div>Нет магазинов</div></div>";
+    $("recentOps").innerHTML = "<div class='empty'><div>Нет операций</div></div>";
+    drawActivityChart();
+    return;
+  }
+
+  $("kpiGrid").innerHTML = `
+    <div class="kpi">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+      <div class="v">${totalUsers}</div>
+      <div class="l">Пользователей</div>
+    </div>
+    <div class="kpi blue">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+      <div class="v">${totalBalance.toLocaleString("ru-RU")} ₽</div>
+      <div class="l">Сумма балансов</div>
+    </div>
+    <div class="kpi warn">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9v11h18V9M3 9h18"/></svg></div>
+      <div class="v">${shopsCount}</div>
+      <div class="l">Магазинов</div>
+    </div>
+    <div class="kpi purple">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div>
+      <div class="v">${paidInvs.length}</div>
+      <div class="l">Оплачено счетов</div>
+    </div>
+    <div class="kpi">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+      <div class="v">${totalRevenue.toLocaleString("ru-RU")} ₽</div>
+      <div class="l">Выручка</div>
+    </div>
+    <div class="kpi bad">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9"/><path d="M3 3v6h6"/></svg></div>
+      <div class="v">${refundedInvs.length}</div>
+      <div class="l">Возвратов</div>
+    </div>
+    <div class="kpi warn">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+      <div class="v">${pendingInvs.length}</div>
+      <div class="l">Ожидают</div>
+    </div>
+    <div class="kpi purple">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12M2 7h20v5H2z"/></svg></div>
+      <div class="v">${promosCount}</div>
+      <div class="l">Промокодов</div>
+    </div>
+  `;
+
+  const topUsers = Object.entries(users)
+    .map(([l,u])=>({login:l, ...u}))
+    .sort((a,b)=>(b.balance||0)-(a.balance||0))
+    .slice(0,5);
+  $("topUsers").innerHTML = topUsers.length ? topUsers.map((u,i)=>`
+    <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <div style="width:24px;height:24px;border-radius:6px;background:var(--card3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0">${i+1}</div>
+        <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(u.login)}</b>
+      </div>
+      <div class="accent" style="font-weight:700;white-space:nowrap;margin-left:8px">${fmtMoney(u.balance||0)}</div>
+    </div>`).join("") : "<div class='empty'><div>Нет пользователей</div></div>";
+
+  const shopRevenue = {};
+  paidInvs.forEach(i=>{ shopRevenue[i.shop] = (shopRevenue[i.shop]||0) + (i.amount||0); });
+  refundedInvs.forEach(i=>{ shopRevenue[i.shop] = (shopRevenue[i.shop]||0) - (i.amount||0); });
+  const topShops = Object.entries(shops).map(([k,s])=>({login:k, ...s, revenue: shopRevenue[k]||0}))
+    .sort((a,b)=>b.revenue-a.revenue).slice(0,5);
+  $("topShops").innerHTML = topShops.length ? topShops.map((s,i)=>`
+    <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <div style="width:24px;height:24px;border-radius:6px;background:var(--card3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0">${i+1}</div>
+        <div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(s.name)}</b><div class="muted" style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(s.login)}</div></div>
+      </div>
+      <div class="accent" style="font-weight:700;white-space:nowrap;margin-left:8px">${fmtMoney(s.revenue)}</div>
+    </div>`).join("") : "<div class='empty'><div>Нет магазинов</div></div>";
+
+  drawActivityChart();
+}
+
+function renderRecentOps(){
+  const list = Object.entries(allTransfers)
+    .map(([id,t])=>({id,...t}))
+    .sort((a,b)=>(b.ts||0)-(a.ts||0))
+    .slice(0,10);
+  const el = $("recentOps");
+  if(!el) return;
+  if(!list.length){ el.innerHTML = "<div class='empty'><div>Нет операций</div></div>"; return; }
+  el.innerHTML = list.map(t=>{
+    const type = t.type || "transfer";
+    const badge = type === "payment" ? "purple" : type === "refund" ? "warn" : "blue";
+    return `
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px">
+        <div style="min-width:0">
+          <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            <b>${escapeHtml(t.from)}</b> → <b>${escapeHtml(t.to)}</b>
+          </div>
+          <div class="muted">${fmtDate(t.ts)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;margin-left:8px">
+          <div style="font-weight:700">${fmtMoney(t.amount)}</div>
+          <span class="badge ${badge}" style="font-size:9px;padding:1px 6px">${type}</span>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function drawActivityChart(){
+  const canvas = $("activityChart");
+  if(!canvas) return;
+  const parent = canvas.parentElement;
+  if(!parent || parent.offsetParent === null) return;
+  const rect = parent.getBoundingClientRect();
+  if(rect.width < 10 || rect.height < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + "px";
+  canvas.style.height = rect.height + "px";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const days = [];
+  const now = new Date();
+  for(let i=6; i>=0; i--){
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    d.setHours(0,0,0,0);
+    days.push({date: d, count: 0, sum: 0});
+  }
+  Object.values(allTransfers).forEach(t=>{
+    if(!t.ts) return;
+    const d = new Date(t.ts); d.setHours(0,0,0,0);
+    const idx = days.findIndex(x=>x.date.getTime() === d.getTime());
+    if(idx >= 0){ days[idx].count++; days[idx].sum += t.amount || 0; }
+  });
+
+  const pad = {l: 36, r: 8, t: 12, b: 28};
+  const chartW = W - pad.l - pad.r;
+  const chartH = H - pad.t - pad.b;
+  const maxVal = Math.max(1, ...days.map(d=>d.count));
+
+  ctx.strokeStyle = "rgba(148,163,184,.12)";
+  ctx.lineWidth = 1;
+  for(let i=0; i<=4; i++){
+    const y = pad.t + chartH * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillStyle = "#64748b";
+    ctx.font = "10px Inter, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(Math.round(maxVal * (1 - i/4)), pad.l - 6, y + 3);
+  }
+
+  const barW = chartW / days.length * 0.6;
+  const gap = chartW / days.length;
+  days.forEach((d, i)=>{
+    const x = pad.l + gap * i + (gap - barW) / 2;
+    const h = (d.count / maxVal) * chartH;
+    const y = pad.t + chartH - h;
+    const grad = ctx.createLinearGradient(0, y, 0, pad.t + chartH);
+    grad.addColorStop(0, "#22c55e");
+    grad.addColorStop(1, "#16a34a");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    const r = Math.min(4, barW/2);
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + barW - r, y);
+    ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+    ctx.lineTo(x + barW, pad.t + chartH);
+    ctx.lineTo(x, pad.t + chartH);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.fill();
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "10px Inter, sans-serif";
+    ctx.textAlign = "center";
+    const label = d.date.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"});
+    ctx.fillText(label, x + barW/2, H - 8);
+  });
+}
+let _chartTimer;
+window.addEventListener("resize", ()=>{ clearTimeout(_chartTimer); _chartTimer=setTimeout(()=>{ if(!$("viewDashboard").classList.contains("hidden")) drawActivityChart(); },150); });
+window.addEventListener("orientationchange", ()=>{ setTimeout(()=>{ if(!$("viewDashboard").classList.contains("hidden")) drawActivityChart(); }, 300); });
+
+/* ============ USERS ============ */
+$("userSearch").oninput = debounce(()=>renderUsers());
+$("userFilter").onchange = () => renderUsers();
+$("userSort").onchange = () => renderUsers();
+
+function renderUsers(){
+  const q = $("userSearch").value.trim().toLowerCase();
+  const filter = $("userFilter").value;
+  const sort = $("userSort").value;
+  let arr = Object.entries(allUsers).map(([login,u])=>({login, ...u}));
+  if(q) arr = arr.filter(u=> u.login.toLowerCase().includes(q) || (u.card||"").includes(q));
+  if(filter === "blocked") arr = arr.filter(u=>u.blocked);
+  if(filter === "active") arr = arr.filter(u=>!u.blocked);
+  if(filter === "shop") arr = arr.filter(u=>allShops[u.login]);
+  if(filter === "noadmin") arr = arr.filter(u=>!allShops[u.login]);
+  if(sort === "login") arr.sort((a,b)=>a.login.localeCompare(b.login));
+  if(sort === "balance") arr.sort((a,b)=>(b.balance||0)-(a.balance||0));
+  if(sort === "createdAt") arr.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+  const list = $("userList");
+  if(!arr.length){
+    list.innerHTML = `<div class='empty'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2'/><circle cx='9' cy='7' r='4'/></svg><div>Ничего не найдено</div>${Object.keys(allUsers).length===0?`<button class="purple small empty-btn" id="demoFromUsers">Загрузить демо</button><button class="secondary small empty-btn" id="realFromUsers">Реальные данные</button>`:""}</div>`;
+    $("demoFromUsers")?.addEventListener("click", loadDemoData);
+    $("realFromUsers")?.addEventListener("click", ()=>forceReloadFromFirebase());
+    return;
+  }
+
+  list.innerHTML = `
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr>
+        <th>Логин</th><th>Карта</th><th>Баланс</th><th>Магазин</th><th>Статус</th><th style="text-align:right">Действия</th>
+      </tr></thead>
+      <tbody>
+        ${arr.map(u=>`
+          <tr>
+            <td data-label="Логин"><div><b>${escapeHtml(u.login)}</b>${u.createdAt?`<div class="muted" style="font-size:10px">${fmtDate(u.createdAt)}</div>`:""}</div></td>
+            <td data-label="Карта" class="mono">${fmtCard(u.card||"")}</td>
+            <td data-label="Баланс"><b class="accent">${fmtMoney(u.balance||0)}</b></td>
+            <td data-label="Магазин">${allShops[u.login] ? `<span class="badge purple">${escapeHtml(allShops[u.login].name)}</span>` : `<span class="muted">—</span>`}</td>
+            <td data-label="Статус">${u.blocked ? `<span class="badge bad">BLK</span>` : `<span class="badge ok">OK</span>`}</td>
+            <td class="actions">
+              <button class="small secondary" data-act="view" data-login="${escapeHtml(u.login)}">Карточка</button>
+              <button class="small secondary" data-act="balance" data-login="${escapeHtml(u.login)}">+₽</button>
+              <button class="small secondary" data-act="block" data-login="${escapeHtml(u.login)}">${u.blocked?"Разблок":"Блок"}</button>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table></div>`;
+  list.querySelectorAll("button[data-act]").forEach(b=>{
+    b.onclick = () => userAction(b.dataset.act, b.dataset.login);
+  });
+}
+
+async function userAction(act, login){
+  const u = allUsers[login];
+  if(!u) return;
+  if(act === "view") return openUserCard(login);
+  if(act === "block"){
+    try{ await update(ref(db,`users/${login}`), {blocked: !u.blocked}); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+    logAction("block", `${login} → ${!u.blocked ? "заблокирован" : "разблокирован"}`);
+    toast(!u.blocked ? "Заблокирован" : "Разблокирован");
+  }
+  if(act === "balance"){
+    const amt = await askNumber("Изменить баланс", `Текущий: ${fmtMoney(u.balance||0)}\nВведите сумму (+ начислить, − списать)`, "Сумма");
+    if(amt === null || isNaN(amt) || amt === 0) return;
+    try{
+      await runTransaction(ref(db,`users/${login}/balance`), c=>{
+        const v = c??0;
+        return Math.max(0, v + amt);
+      });
+    }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+    logAction("balance", `${login} ${amt>0?"+":""}${amt} ₽`);
+    toast(`Баланс изменён на ${amt>0?"+":""}${amt} ₽`);
+  }
+}
+
+async function openUserCard(login){
+  const u = allUsers[login];
+  if(!u) return;
+  const shop = allShops[login];
+  let savings = {};
+  try{ const snap = await get(ref(db,`savings/${login}`)); savings = snap.val() || {}; }catch{}
+  const savingsList = Object.entries(savings).map(([id,s])=>`<div class="row-between" style="padding:4px 0"><span>${escapeHtml(s.name)}</span><b>${fmtMoney(s.balance||0)} / ${fmtMoney(s.goal||0)}</b></div>`).join("");
+  const userTransfers = Object.values(allTransfers).filter(t=> t.from === login || t.to === login).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10);
+  const userInv = Object.values(allInvoices).filter(i=> i.shop === login).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,10);
+
+  const html = `
+    <div class="row-between" style="margin-bottom:16px">
+      <div style="min-width:0">
+        <h3 style="margin:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(login)}</h3>
+        <div class="sub" style="margin:0">${u.blocked ? '<span class="badge bad">Заблокирован</span>' : '<span class="badge ok">Активен</span>'}</div>
+      </div>
+      <button class="icon secondary small" id="modalCloseBtn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:14px">
+      <div style="background:var(--card2);padding:12px;border-radius:10px">
+        <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.5px">Баланс</div>
+        <div style="font-size:20px;font-weight:800;color:var(--accent);margin-top:2px">${fmtMoney(u.balance||0)}</div>
+      </div>
+      <div style="background:var(--card2);padding:12px;border-radius:10px">
+        <div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.5px">Карта</div>
+        <div class="mono" style="margin-top:4px">${fmtCard(u.card||"")}</div>
+      </div>
+    </div>
+
+    <div class="muted" style="margin-bottom:6px">Дата регистрации: ${u.createdAt ? fmtDate(u.createdAt) : "—"}</div>
+    ${shop ? `<div class="muted" style="margin-bottom:6px">Магазин: <b class="accent">${escapeHtml(shop.name)}</b></div>` : ""}
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0">
+      <button class="small secondary" id="ucEditLogin">Изменить логин</button>
+      <button class="small secondary" id="ucEditPassword">Изменить пароль</button>
+      <button class="small secondary" id="ucRegenCard">Перегенерировать карту</button>
+      <button class="small secondary" id="ucExport">Экспорт JSON</button>
+      <button class="small danger" id="ucDelete">Удалить</button>
+    </div>
+
+    ${savingsList ? `<div style="margin-top:14px"><div class="muted" style="text-transform:uppercase;font-size:10px;letter-spacing:.5px;margin-bottom:6px">Копилки</div>${savingsList}</div>` : ""}
+
+    <div style="margin-top:14px">
+      <div class="muted" style="text-transform:uppercase;font-size:10px;letter-spacing:.5px;margin-bottom:6px">Последние переводы</div>
+      ${userTransfers.length ? userTransfers.map(t=>`
+        <div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+          <span style="overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.from)} → ${escapeHtml(t.to)}</span>
+          <span style="white-space:nowrap"><b>${fmtMoney(t.amount)}</b> <span class="muted" style="font-size:10px">${fmtDate(t.ts)}</span></span>
+        </div>`).join("") : "<div class='muted'>Нет</div>"}
+    </div>
+
+    ${userInv.length ? `<div style="margin-top:14px">
+      <div class="muted" style="text-transform:uppercase;font-size:10px;letter-spacing:.5px;margin-bottom:6px">Счета магазина</div>
+      ${userInv.map(i=>`
+        <div class="row-between" style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+          <span>${escapeHtml(i.code)} <span class="badge ${i.status==='paid'?'ok':i.status==='refunded'?'warn':'muted'}">${i.status}</span></span>
+          <span><b>${fmtMoney(i.amount)}</b></span>
+        </div>`).join("")}
+    </div>` : ""}
+  `;
+  openModal(html);
+  $("modalCloseBtn").onclick = () => closeModal();
+  $("ucEditLogin").onclick = () => editLogin(login);
+  $("ucEditPassword").onclick = () => editPassword(login);
+  $("ucRegenCard").onclick = () => regenCard(login);
+  $("ucExport").onclick = () => exportUser(login);
+  $("ucDelete").onclick = () => deleteUser(login);
+}
+
+async function editLogin(oldLogin){
+  const newLogin = await askText("Изменить логин", "Все данные будут перенесены. Старый логин освободится.", "Новый логин", oldLogin);
+  if(!newLogin || newLogin === oldLogin) return;
+  if(!/^[a-zA-Z0-9_]{3,20}$/.test(newLogin)) return toast("Логин: 3-20 символов, буквы/цифры/_", "bad");
+  if(allUsers[newLogin]) return toast("Логин занят", "bad");
+  try{
+    await set(ref(db,`users/${newLogin}`), allUsers[oldLogin]);
+    await remove(ref(db,`users/${oldLogin}`));
+    const savSnap = await get(ref(db,`savings/${oldLogin}`));
+    if(savSnap.exists()){ await set(ref(db,`savings/${newLogin}`), savSnap.val()); await remove(ref(db,`savings/${oldLogin}`)); }
+    if(allShops[oldLogin]){ await set(ref(db,`shops/${newLogin}`), {...allShops[oldLogin], owner: newLogin}); await remove(ref(db,`shops/${oldLogin}`)); }
+    const invUpd = {};
+    Object.entries(allInvoices).forEach(([code, inv])=>{ if(inv.shop === oldLogin) invUpd[`invoices/${code}/shop`] = newLogin; });
+    if(Object.keys(invUpd).length) await update(ref(db), invUpd);
+    const trUpd = {};
+    Object.entries(allTransfers).forEach(([id, tr])=>{ if(tr.from === oldLogin) trUpd[`transfers/${id}/from`] = newLogin; if(tr.to === oldLogin) trUpd[`transfers/${id}/to`] = newLogin; });
+    if(Object.keys(trUpd).length) await update(ref(db), trUpd);
+  }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("editLogin", `${oldLogin} → ${newLogin}`);
+  toast("Логин изменён");
+  closeModal();
+}
+async function editPassword(login){
+  const pwd = await askText("Изменить пароль", `Новый пароль для ${login}`, "Пароль");
+  if(!pwd || pwd.length < 4) return toast("Пароль ≥ 4 символа", "bad");
+  const hash = await sha256(pwd);
+  try{ await update(ref(db,`users/${login}`), {passwordHash: hash}); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("editPassword", login);
+  toast("Пароль изменён");
+}
+async function regenCard(login){
+  if(!await askConfirm("Перегенерировать карту?", "Старая карта перестанет работать.", "Перегенерировать", "warn")) return;
+  let card = "4000";
+  for(let i=0;i<12;i++) card += Math.floor(Math.random()*10);
+  try{ await update(ref(db,`users/${login}`), {card}); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("regenCard", login);
+  toast("Карта: " + fmtCard(card));
+}
+async function exportUser(login){
+  const [u, s, sh] = await Promise.all([
+    get(ref(db,`users/${login}`)),
+    get(ref(db,`savings/${login}`)),
+    get(ref(db,`shops/${login}`)),
+  ]);
+  const data = {user: u.val(), savings: s.val(), shop: sh.val(), exportedAt: new Date().toISOString()};
+  downloadJSON(data, `${login}_export.json`);
+}
+async function deleteUser(login){
+  if(!await askConfirm("Удалить пользователя?", `${login} будет удалён. История останется.`, "Удалить")) return;
+  try{
+    await remove(ref(db,`users/${login}`));
+    await remove(ref(db,`savings/${login}`));
+    if(allShops[login]) await remove(ref(db,`shops/${login}`));
+  }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("deleteUser", login);
+  toast("Удалён");
+  closeModal();
+}
+
+function downloadJSON(data, filename){
+  const blob = new Blob([JSON.stringify(data,null,2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+/* ============ SHOPS ============ */
+$("shopSearch").oninput = debounce(()=>renderShops());
+$("shopSort").onchange = () => renderShops();
+$("shopBulkRename").onclick = () => { $("bulkShopPrefix").focus(); document.querySelector('[data-view="tools"]').click(); };
+
+function renderShops(){
+  const q = $("shopSearch").value.trim().toLowerCase();
+  const sort = $("shopSort").value;
+  const paidInvs = Object.values(allInvoices).filter(i=>i.status === "paid");
+  const refundedInvs = Object.values(allInvoices).filter(i=>i.status === "refunded");
+  const revByShop = {}, cntByShop = {}, refByShop = {};
+  paidInvs.forEach(i=>{ revByShop[i.shop] = (revByShop[i.shop]||0) + (i.amount||0); cntByShop[i.shop] = (cntByShop[i.shop]||0)+1; });
+  refundedInvs.forEach(i=>{ revByShop[i.shop] = (revByShop[i.shop]||0) - (i.amount||0); refByShop[i.shop] = (refByShop[i.shop]||0)+1; });
+
+  let arr = Object.entries(allShops).map(([login, s])=>({ login, ...s, revenue: revByShop[login]||0, count: cntByShop[login]||0, refunds: refByShop[login]||0 }));
+  if(q) arr = arr.filter(s=> (s.name||"").toLowerCase().includes(q) || s.login.toLowerCase().includes(q));
+  if(sort === "name") arr.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  if(sort === "revenue") arr.sort((a,b)=>b.revenue-a.revenue);
+  if(sort === "createdAt") arr.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+  const list = $("shopList");
+  if(!arr.length){
+    list.innerHTML = `<div class='empty'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M3 9l2-5h14l2 5M3 9v11h18V9M3 9h18'/></svg><div>Магазинов нет</div>${Object.keys(allUsers).length===0?`<button class="purple small empty-btn" id="demoFromShops">Демо</button><button class="secondary small empty-btn" id="realFromShops">Реальные данные</button>`:""}</div>`;
+    $("demoFromShops")?.addEventListener("click", loadDemoData);
+    $("realFromShops")?.addEventListener("click", ()=>forceReloadFromFirebase());
+    return;
+  }
+
+  list.innerHTML = `
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr>
+        <th>Название</th><th>Владелец</th><th>Выручка</th><th>Чеков</th><th>Возвратов</th><th>Создан</th><th style="text-align:right">Действия</th>
+      </tr></thead>
+      <tbody>
+        ${arr.map(s=>`
+          <tr>
+            <td data-label="Название"><b>${escapeHtml(s.name)}</b></td>
+            <td data-label="Владелец" class="mono">${escapeHtml(s.login)}</td>
+            <td data-label="Выручка"><b class="accent">${fmtMoney(s.revenue)}</b></td>
+            <td data-label="Чеков">${s.count}</td>
+            <td data-label="Возвратов">${s.refunds > 0 ? `<span class="badge warn">${s.refunds}</span>` : "0"}</td>
+            <td data-label="Создан" class="muted" style="font-size:11px">${s.createdAt?fmtDate(s.createdAt):"—"}</td>
+            <td class="actions">
+              <button class="small secondary" data-shop-act="rename" data-shop="${escapeHtml(s.login)}">Переименовать</button>
+              <button class="small secondary" data-shop-act="transfer" data-shop="${escapeHtml(s.login)}">Передать</button>
+              <button class="small secondary" data-shop-act="view" data-shop="${escapeHtml(s.login)}">Чеки</button>
+              <button class="small danger" data-shop-act="delete" data-shop="${escapeHtml(s.login)}">Удалить</button>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table></div>`;
+  list.querySelectorAll("button[data-shop-act]").forEach(b=>{ b.onclick = () => shopAction(b.dataset.shopAct, b.dataset.shop); });
+}
+
+async function shopAction(act, login){
+  const s = allShops[login];
+  if(!s) return;
+  if(act === "rename"){
+    const name = await askText("Переименовать магазин", `Владелец: ${login}`, "Новое название", s.name);
+    if(!name || name === s.name) return;
+    try{ await update(ref(db,`shops/${login}`), {name}); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+    logAction("shopRename", `${login}: "${s.name}" → "${name}"`);
+    toast("Название изменено");
+  }
+  if(act === "transfer"){
+    const newOwner = await askText("Передать магазин", "Введите логин нового владельца", "Логин", login);
+    if(!newOwner || newOwner === login) return;
+    if(!allUsers[newOwner]) return toast("Юзер не найден", "bad");
+    try{
+      await set(ref(db,`shops/${newOwner}`), {...s, owner: newOwner});
+      await remove(ref(db,`shops/${login}`));
+      const upd = {};
+      Object.entries(allInvoices).forEach(([code, inv])=>{ if(inv.shop === login) upd[`invoices/${code}/shop`] = newOwner; });
+      if(Object.keys(upd).length) await update(ref(db), upd);
+    }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+    logAction("shopTransfer", `${login} → ${newOwner}`);
+    toast("Магазин передан");
+  }
+  if(act === "view"){
+    const invs = Object.entries(allInvoices).filter(([_,i])=> i.shop === login).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+    const html = `
+      <div class="row-between" style="margin-bottom:14px">
+        <h3 style="margin:0;overflow:hidden;text-overflow:ellipsis">${escapeHtml(s.name)}</h3>
+        <button class="icon secondary small" id="modalCloseBtn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="sub">Владелец: ${escapeHtml(login)} · Счетов: ${invs.length}</div>
+      <div style="max-height:50vh;overflow-y:auto;margin-top:12px">
+        ${invs.length ? invs.map(([code, i])=>`
+          <div style="padding:10px;background:var(--card2);border-radius:8px;margin-bottom:6px">
+            <div class="row-between" style="margin-bottom:4px"><b>${escapeHtml(code)}</b><span class="badge ${i.status==='paid'?'ok':i.status==='refunded'?'warn':i.status==='pending'?'blue':'muted'}">${i.status}</span></div>
+            <div class="row-between"><span class="muted" style="font-size:11px">${fmtDate(i.createdAt)}</span><b>${fmtMoney(i.amount)}</b></div>
+          </div>
+        `).join("") : "<div class='empty'>Нет счетов</div>"}
+      </div>`;
+    openModal(html);
+    $("modalCloseBtn").onclick = () => closeModal();
+  }
+  if(act === "delete"){
+    if(!await askConfirm("Удалить магазин?", `${s.name} будет удалён. Счета останутся.`, "Удалить")) return;
+    try{ await remove(ref(db,`shops/${login}`)); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+    logAction("shopDelete", login);
+    toast("Удалён");
+  }
+}
+
+/* ============ INVOICES ============ */
+$("invSearch").oninput = debounce(()=>renderInvoices());
+$("invFilter").onchange = () => renderInvoices();
+
+function renderInvoices(){
+  const q = $("invSearch").value.trim().toLowerCase();
+  const filter = $("invFilter").value;
+  let arr = Object.entries(allInvoices).map(([code, inv])=>({code, ...inv}));
+  if(q) arr = arr.filter(i=> i.code.toLowerCase().includes(q) || (i.shop||"").toLowerCase().includes(q) || (i.shopName||"").toLowerCase().includes(q) || (i.paidBy||"").toLowerCase().includes(q));
+  if(filter !== "all") arr = arr.filter(i=>i.status === filter);
+  arr.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
+  const list = $("invList");
+  if(!arr.length){
+    list.innerHTML = `<div class='empty'><div>Счетов нет</div>${Object.keys(allUsers).length===0?`<button class="purple small empty-btn" id="demoFromInv">Демо</button><button class="secondary small empty-btn" id="realFromInv">Реальные данные</button>`:""}</div>`;
+    $("demoFromInv")?.addEventListener("click", loadDemoData);
+    $("realFromInv")?.addEventListener("click", ()=>forceReloadFromFirebase());
+    return;
+  }
+
+  list.innerHTML = `
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr>
+        <th>Код</th><th>Магазин</th><th>Сумма</th><th>Покупатель</th><th>Статус</th><th>Дата</th><th style="text-align:right">Действия</th>
+      </tr></thead>
+      <tbody>
+        ${arr.slice(0,200).map(i=>{
+          const badge = i.status === "paid" ? "ok" : i.status === "refunded" ? "warn" : i.status === "pending" ? "blue" : "muted";
+          return `
+            <tr>
+              <td data-label="Код" class="mono"><b>${escapeHtml(i.code)}</b></td>
+              <td data-label="Магазин">${escapeHtml(i.shopName||i.shop||"")}</td>
+              <td data-label="Сумма"><b>${fmtMoney(i.amount)}</b></td>
+              <td data-label="Покупатель" class="mono">${escapeHtml(i.paidBy||"—")}</td>
+              <td data-label="Статус"><span class="badge ${badge}">${i.status}</span></td>
+              <td data-label="Дата" class="muted" style="font-size:11px">${fmtDate(i.createdAt)}</td>
+              <td class="actions">
+                <button class="small secondary" data-inv-act="view" data-code="${escapeHtml(i.code)}">Детали</button>
+                ${i.status === "paid" ? `<button class="small warn" data-inv-act="refund" data-code="${escapeHtml(i.code)}">Возврат</button>` : ""}
+                <button class="small danger" data-inv-act="delete" data-code="${escapeHtml(i.code)}">×</button>
+              </td>
+            </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>`;
+  list.querySelectorAll("button[data-inv-act]").forEach(b=>{ b.onclick = () => invAction(b.dataset.invAct, b.dataset.code); });
+}
+
+async function invAction(act, code){
+  const inv = allInvoices[code];
+  if(!inv) return;
+  if(act === "view"){
+    const items = inv.items || [];
+    const html = `
+      <div class="row-between" style="margin-bottom:14px">
+        <h3 style="margin:0">Счёт ${escapeHtml(code)}</h3>
+        <span class="badge ${inv.status==='paid'?'ok':inv.status==='refunded'?'warn':'muted'}">${inv.status}</span>
+      </div>
+      <div class="sub">Магазин: <b>${escapeHtml(inv.shopName||"")}</b> · ${fmtDate(inv.createdAt)}</div>
+      ${inv.paidBy ? `<div class="sub">Покупатель: <b>${escapeHtml(inv.paidBy)}</b></div>` : ""}
+      ${items.length ? `
+        <div class="receipt">
+          <div class="receipt-head"><div class="shop">${escapeHtml(inv.shopName||"")}</div><div class="date">${fmtDate(inv.paidAt||inv.createdAt)}</div></div>
+          ${items.map(it=>`<div class="receipt-item"><div class="n">${escapeHtml(it.name)}</div><div class="q">×${it.qty}</div><div class="p">${(it.qty*it.price).toLocaleString("ru-RU")} ₽</div></div>`).join("")}
+          <div class="receipt-total"><span>Итого</span><span>${fmtMoney(inv.amount)}</span></div>
+        </div>
+      ` : ""}
+      <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap">
+        ${inv.status === "paid" ? `<button class="warn small" id="mRefund">Вернуть</button>` : ""}
+        ${inv.status === "pending" ? `<button class="secondary small" id="mExpire">Пометить истёкшим</button><button class="secondary small" id="mCancel">Отменить</button>` : ""}
+        <button class="danger small" id="mDelete">Удалить</button>
+      </div>`;
+    openModal(html);
+    if($("mRefund")) $("mRefund").onclick = () => { closeModal(); invAction("refund", code); };
+    if($("mExpire")) $("mExpire").onclick = async () => { try{ await update(ref(db,`invoices/${code}`),{status:"expired"}); closeModal(); toast("Истёк"); }catch(e){ toast("Ошибка: "+e.message,"bad"); } };
+    if($("mCancel")) $("mCancel").onclick = async () => { try{ await update(ref(db,`invoices/${code}`),{status:"cancelled"}); closeModal(); toast("Отменён"); }catch(e){ toast("Ошибка: "+e.message,"bad"); } };
+    $("mDelete").onclick = () => { closeModal(); invAction("delete", code); };
+  }
+  if(act === "refund"){
+    if(inv.status !== "paid") return toast("Только оплаченные", "bad");
+    if(!inv.paidBy) return toast("Нет покупателя", "bad");
+    if(!await askConfirm("Вернуть деньги?", `Покупатель ${inv.paidBy} получит ${fmtMoney(inv.amount)}`, "Вернуть")) return;
+    try{
+      const res = await runTransaction(ref(db,`users/${inv.shop}/balance`), c=>{ const v = c??0; if(v < inv.amount) return; return v - inv.amount; });
+      if(!res.committed) return toast("Недостаточно средств у магазина", "bad");
+      await runTransaction(ref(db,`users/${inv.paidBy}/balance`), c => (c??0) + inv.amount);
+      await update(ref(db,`invoices/${code}`), {status: "refunded", refundedAt: Date.now()});
+      await set(ref(db,`transfers/${Date.now()}_refund_${safeId(inv.shop)}`), {from: inv.shop, to: inv.paidBy, amount: inv.amount, comment: "Возврат: " + (inv.shopName||""), ts: Date.now(), type: "refund", receipt: inv.items ? {shopName: inv.shopName, items: inv.items, total: inv.amount} : null });
+      logAction("refund", `${code} → ${inv.paidBy} ${inv.amount} ₽`);
+      toast("Возврат выполнен");
+    }catch(e){ toast("Ошибка: " + e.message, "bad"); }
+  }
+  if(act === "delete"){
+    if(!await askConfirm("Удалить счёт?", `${code} будет удалён.`, "Удалить")) return;
+    try{ await remove(ref(db,`invoices/${code}`)); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+    logAction("deleteInvoice", code);
+    toast("Удалён");
+  }
+}
+
+/* ============ PROMOS ============ */
+$("promoCreateBtn").onclick = async () => {
+  $("promoAdminMsg").textContent = "";
+  const code = $("promoCodeInput").value.trim().toUpperCase();
+  const amount = parseInt($("promoAmountInput").value);
+  if(!code) return $("promoAdminMsg").textContent = "Введи код";
+  if(/[.#$\[\]\/]/.test(code)) return $("promoAdminMsg").textContent = "Плохой код";
+  if(!amount || amount <= 0) return $("promoAdminMsg").textContent = "Сумма > 0";
+  if(allPromos[code]) return $("promoAdminMsg").textContent = "Уже есть";
+  try{ await set(ref(db,`promocodes/${code}`), {amount, createdAt: Date.now()}); }catch(e){ return $("promoAdminMsg").textContent = "Ошибка: "+e.message; }
+  $("promoCodeInput").value = ""; $("promoAmountInput").value = "";
+  logAction("createPromo", `${code} ${amount}₽`);
+  toast(`${code} на ${amount} ₽ создан`);
+};
+
+$("bulkPromoCreateBtn").onclick = async () => {
+  const count = parseInt($("bulkPromoCount").value);
+  const amount = parseInt($("bulkPromoAmount").value);
+  const prefix = $("bulkPromoPrefix").value.trim().toUpperCase() || "GIFT";
+  if(!count || count <= 0 || count > 100) return toast("Количество 1-100", "bad");
+  if(!amount || amount <= 0) return toast("Сумма > 0", "bad");
+  if(!await askConfirm(`Создать ${count} промокодов?`, `По ${amount} ₽ каждый, префикс ${prefix}`, "Создать", "purple")) return;
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const updates = {};
+  for(let i=0; i<count; i++){
+    let suffix = "";
+    for(let j=0; j<6; j++) suffix += chars[Math.floor(Math.random()*chars.length)];
+    updates[`promocodes/${prefix}-${suffix}`] = {amount, createdAt: Date.now()};
+  }
+  try{ await update(ref(db), updates); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("bulkPromo", `${count} × ${amount}₽ ${prefix}`);
+  toast(`Создано ${count} промокодов`);
+};
+
+$("promoSearch").oninput = debounce(()=>renderPromos());
+$("promoDeleteUsed").onclick = async () => {
+  const used = Object.entries(allPromos).filter(([_,p])=> p.usedBy && Object.keys(p.usedBy).length > 0);
+  if(!used.length) return toast("Нет использованных", "info");
+  if(!await askConfirm("Удалить использованные?", `${used.length} промокодов будет удалено.`, "Удалить")) return;
+  const updates = {};
+  used.forEach(([code])=> updates[`promocodes/${code}`] = null);
+  try{ await update(ref(db), updates); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("deleteUsedPromos", `${used.length}`);
+  toast("Удалено");
+};
+
+function renderPromos(){
+  const q = $("promoSearch").value.trim().toLowerCase();
+  let arr = Object.entries(allPromos).map(([code, p])=>({code, ...p}));
+  if(q) arr = arr.filter(p=> p.code.toLowerCase().includes(q));
+  arr.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const list = $("promoList");
+  if(!arr.length){
+    list.innerHTML = `<div class='empty'><div>Промокодов нет</div>${Object.keys(allUsers).length===0?`<button class="purple small empty-btn" id="demoFromPromo">Демо</button><button class="secondary small empty-btn" id="realFromPromo">Реальные данные</button>`:""}</div>`;
+    $("demoFromPromo")?.addEventListener("click", loadDemoData);
+    $("realFromPromo")?.addEventListener("click", ()=>forceReloadFromFirebase());
+    return;
+  }
+  list.innerHTML = `
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Код</th><th>Сумма</th><th>Активаций</th><th>Кто активировал</th><th>Создан</th><th style="text-align:right">Действия</th></tr></thead>
+      <tbody>
+        ${arr.map(p=>{
+          const usedBy = p.usedBy ? Object.keys(p.usedBy) : [];
+          return `
+            <tr>
+              <td data-label="Код" class="mono"><b>${escapeHtml(p.code)}</b></td>
+              <td data-label="Сумма"><b class="accent">${fmtMoney(p.amount)}</b></td>
+              <td data-label="Активаций">${usedBy.length > 0 ? `<span class="badge blue">${usedBy.length}</span>` : `<span class="badge muted">0</span>`}</td>
+              <td data-label="Кто" class="muted" style="font-size:11px">${usedBy.length ? escapeHtml(usedBy.join(", ")) : "—"}</td>
+              <td data-label="Создан" class="muted" style="font-size:11px">${fmtDate(p.createdAt)}</td>
+              <td class="actions">
+                <button class="small secondary" data-promo-copy="${escapeHtml(p.code)}">Копировать</button>
+                <button class="small danger" data-promo-del="${escapeHtml(p.code)}">×</button>
+              </td>
+            </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>`;
+  list.querySelectorAll("[data-promo-copy]").forEach(b=>{
+    b.onclick = async () => {
+      const text = b.dataset.promoCpy;
+      try{
+        if(navigator.clipboard?.writeText){ await navigator.clipboard.writeText(text); }
+        else { const ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+        toast("Скопировано");
+      }catch{ toast("Не удалось скопировать", "bad"); }
+    };
+  });
+  list.querySelectorAll("[data-promo-del]").forEach(b=>{
+    b.onclick = async () => {
+      const code = b.dataset.promoDel;
+      if(!await askConfirm("Удалить промокод?", code, "Удалить")) return;
+      try{ await remove(ref(db,`promocodes/${code}`)); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+      toast("Удалён");
+    };
+  });
+}
+
+/* ============ TRANSFERS ============ */
+$("trSearch").oninput = debounce(()=>renderTransfers());
+$("trFilter").onchange = () => renderTransfers();
+
+function renderTransfers(){
+  const q = $("trSearch").value.trim().toLowerCase();
+  const filter = $("trFilter").value;
+  let arr = Object.entries(allTransfers).map(([id, t])=>({id, ...t}));
+  if(q) arr = arr.filter(t=> (t.from||"").toLowerCase().includes(q) || (t.to||"").toLowerCase().includes(q) || (t.comment||"").toLowerCase().includes(q));
+  if(filter !== "all") arr = arr.filter(t=> (t.type||"transfer") === filter);
+  arr.sort((a,b)=>(b.ts||0)-(a.ts||0));
+
+  const list = $("trList");
+  if(!arr.length){
+    list.innerHTML = `<div class='empty'><div>Переводов нет</div>${Object.keys(allUsers).length===0?`<button class="purple small empty-btn" id="demoFromTr">Демо</button><button class="secondary small empty-btn" id="realFromTr">Реальные данные</button>`:""}</div>`;
+    $("demoFromTr")?.addEventListener("click", loadDemoData);
+    $("realFromTr")?.addEventListener("click", ()=>forceReloadFromFirebase());
+    return;
+  }
+  list.innerHTML = `
+    <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>От</th><th>Кому</th><th>Сумма</th><th>Тип</th><th>Дата</th><th style="text-align:right">Действия</th></tr></thead>
+      <tbody>
+        ${arr.slice(0, 200).map(t=>{
+          const type = t.type || "transfer";
+          const badge = type === "payment" ? "purple" : type === "refund" ? "warn" : "blue";
+          return `
+            <tr>
+              <td data-label="От" class="mono">${escapeHtml(t.from)}</td>
+              <td data-label="Кому" class="mono">${escapeHtml(t.to)}</td>
+              <td data-label="Сумма"><b>${fmtMoney(t.amount)}</b></td>
+              <td data-label="Тип"><span class="badge ${badge}">${type}</span></td>
+              <td data-label="Дата" class="muted" style="font-size:11px">${fmtDate(t.ts)}</td>
+              <td class="actions">
+                <button class="small secondary" data-tr-act="view" data-id="${escapeHtml(t.id)}">Детали</button>
+                ${type === "transfer" ? `<button class="small warn" data-tr-act="refund" data-id="${escapeHtml(t.id)}">Возврат</button>` : ""}
+              </td>
+            </tr>`;
+        }).join("")}
+      </tbody>
+    </table></div>`;
+  list.querySelectorAll("[data-tr-act]").forEach(b=>{ b.onclick = () => transferAction(b.dataset.trAct, b.dataset.id); });
+}
+
+async function transferAction(act, id){
+  const t = allTransfers[id];
+  if(!t) return;
+  if(act === "view"){
+    const html = `
+      <h3>Перевод</h3>
+      <div class="sub">${fmtDate(t.ts)}</div>
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>От</span><b class="mono">${escapeHtml(t.from)}</b></div>
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>Кому</span><b class="mono">${escapeHtml(t.to)}</b></div>
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>Сумма</span><b class="accent">${fmtMoney(t.amount)}</b></div>
+      <div class="row-between" style="padding:8px 0;border-bottom:1px solid var(--border)"><span>Тип</span><span class="badge blue">${t.type||"transfer"}</span></div>
+      ${t.comment ? `<div style="padding:8px 0"><div class="muted">Комментарий</div><div>${escapeHtml(t.comment)}</div></div>` : ""}
+      <div class="actions"><button class="secondary" id="modalOk">Закрыть</button></div>`;
+    openModal(html);
+    $("modalOk").onclick = () => closeModal();
+  }
+  if(act === "refund"){
+    if(!await askConfirm("Вернуть перевод?", `${fmtMoney(t.amount)} вернётся от ${t.to} к ${t.from}`, "Вернуть")) return;
+    try{
+      const res = await runTransaction(ref(db,`users/${t.to}/balance`), c=>{ const v = c??0; if(v < t.amount) return; return v - t.amount; });
+      if(!res.committed) return toast("Недостаточно средств у получателя", "bad");
+      await runTransaction(ref(db,`users/${t.from}/balance`), c => (c??0) + t.amount);
+      await set(ref(db,`transfers/${Date.now()}_refund_${safeId(t.from)}`), {from: t.to, to: t.from, amount: t.amount, comment: "Возврат перевода", ts: Date.now(), type: "refund"});
+      logAction("refundTransfer", `${t.from} ← ${t.to} ${t.amount}₽`);
+      toast("Возврат выполнен");
+    }catch(e){ toast("Ошибка: " + e.message, "bad"); }
+  }
+}
+
+/* ============ TOOLS ============ */
+$("toolBonusAll").onclick = async () => {
+  const amt = await askNumber("Бонус всем", "Сумма на каждого юзера", "Сумма");
+  if(amt === null || isNaN(amt) || amt <= 0) return;
+  if(!await askConfirm(`+${amt} ₽ всем?`, `На ${Object.keys(allUsers).length} юзеров`, "Начислить", "warn")) return;
+  const updates = {};
+  for(const l in allUsers) updates[`users/${l}/balance`] = (allUsers[l].balance||0) + amt;
+  try{ await update(ref(db), updates); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("bonusAll", `+${amt}₽`);
+  toast("OK");
+};
+$("toolResetAll").onclick = async () => {
+  if(!await askConfirm("Сбросить балансы?", "Все станут 0", "Сбросить")) return;
+  const updates = {};
+  for(const l in allUsers) updates[`users/${l}/balance`] = 0;
+  try{ await update(ref(db), updates); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("resetAll", "");
+  toast("OK");
+};
+$("toolBlockAll").onclick = async () => {
+  if(!await askConfirm("Заблокировать всех?", "", "Заблокировать")) return;
+  const updates = {};
+  for(const l in allUsers) updates[`users/${l}/blocked`] = true;
+  try{ await update(ref(db), updates); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  toast("OK");
+};
+$("toolUnblockAll").onclick = async () => {
+  if(!await askConfirm("Разблокировать всех?", "", "Разблокировать", "secondary")) return;
+  const updates = {};
+  for(const l in allUsers) updates[`users/${l}/blocked`] = false;
+  try{ await update(ref(db), updates); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  toast("OK");
+};
+
+$("bulkShopRenameBtn").onclick = async () => {
+  const prefix = $("bulkShopPrefix").value;
+  const suffix = $("bulkShopSuffix").value;
+  if(!prefix && !suffix) return toast("Введи префикс или суффикс", "bad");
+  if(!await askConfirm("Переименовать все магазины?", `Формат: "${prefix}[название]${suffix}"`, "Применить", "blue")) return;
+  const updates = {};
+  for(const l in allShops) updates[`shops/${l}/name`] = prefix + (allShops[l].name||"") + suffix;
+  try{ await update(ref(db), updates); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  logAction("bulkShopRename", `pref="${prefix}" suf="${suffix}"`);
+  toast("Магазины переименованы");
+  $("bulkShopPrefix").value = ""; $("bulkShopSuffix").value = "";
+};
+
+$("cleanupInvoices").onclick = async () => {
+  const days = parseInt($("cleanupDays").value) || 30;
+  const cutoff = Date.now() - days * 86400000;
+  const old = Object.entries(allInvoices).filter(([_, i])=> (i.status === "expired" || i.status === "cancelled") && (i.createdAt||0) < cutoff);
+  if(!old.length) return toast("Нет старых счетов", "info");
+  if(!await askConfirm("Удалить старые счета?", `${old.length} счетов старше ${days} дн.`, "Удалить")) return;
+  const upd = {};
+  old.forEach(([code])=> upd[`invoices/${code}`] = null);
+  try{ await update(ref(db), upd); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  toast(`Удалено ${old.length}`);
+};
+$("cleanupTransfers").onclick = async () => {
+  const days = parseInt($("cleanupDays").value) || 30;
+  const cutoff = Date.now() - days * 86400000;
+  const old = Object.entries(allTransfers).filter(([_, t])=> (t.ts||0) < cutoff);
+  if(!old.length) return toast("Нет старых переводов", "info");
+  if(!await askConfirm("Удалить старые переводы?", `${old.length} старше ${days} дн.`, "Удалить")) return;
+  const upd = {};
+  old.forEach(([id])=> upd[`transfers/${id}`] = null);
+  try{ await update(ref(db), upd); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
+  toast(`Удалено ${old.length}`);
+};
+
+$("exportAll").onclick = async () => {
+  downloadJSON({users: allUsers, shops: allShops, invoices: allInvoices, promos: allPromos, transfers: allTransfers, exportedAt: new Date().toISOString()}, "neobank_full_export.json");
+  logAction("exportAll", "");
+  toast("Экспортировано");
+};
+$("exportPromos").onclick = () => { downloadJSON(allPromos, "promocodes.json"); toast("OK"); };
+$("exportUsers").onclick = () => { downloadJSON(allUsers, "users.json"); toast("OK"); };
+
+$("loadDemoBtn").onclick = loadDemoData;
+
+/* ============ LOG ============ */
+function renderLog(){
+  const l = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+  const list = $("logList");
+  if(!l.length){ list.innerHTML = "<div class='empty'>Журнал пуст</div>"; return; }
+  list.innerHTML = l.map(e=>`
+    <div class="row-between" style="padding:10px;background:var(--card2);border-radius:8px;margin-bottom:6px">
+      <div style="min-width:0">
+        <div style="font-weight:600;font-size:13px">${escapeHtml(e.action)}</div>
+        <div class="muted" style="font-size:11px;overflow:hidden;text-overflow:ellipsis">${escapeHtml(e.detail||"")}</div>
+      </div>
+      <div class="muted" style="font-size:11px;white-space:nowrap">${fmtDate(e.ts)}</div>
+    </div>`).join("");
+}
+$("clearLog").onclick = async () => {
+  if(!await askConfirm("Очистить журнал?", "", "Очистить")) return;
+  localStorage.removeItem(LOG_KEY);
+  renderLog();
+};
+</script>
