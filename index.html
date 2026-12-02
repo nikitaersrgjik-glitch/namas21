@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#0b1120">
-<title>NeoBank · Admin v2.2</title>
+<title>NeoBank · Admin v3.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -241,32 +241,25 @@
   .accent{color:var(--accent)}
   .bad{color:var(--bad)}
   .loading-line{height:12px;border-radius:6px}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .sidebar{background:radial-gradient(120% 60% at 0 0,rgba(34,197,94,.08),transparent 60%),linear-gradient(180deg,var(--bg2),#0c1526)}
+  .nav-item.active:before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+  .tbl th{position:sticky;top:0;background:var(--card);z-index:1}
+  .tbl td b,.kpi .v,.accent{font-variant-numeric:tabular-nums}
+  .kpi{transition:transform .2s var(--ease),border-color .2s}.kpi:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+  .conn{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted2)}
+  .conn i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .conn.off i{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="loginScreen" class="login-screen">
-  <div class="login-card">
-    <div class="brand-big">
-      <div class="brand-logo">N</div>
-      <div class="brand-text"><b style="font-size:20px">NeoBank</b><small>Admin Panel</small></div>
-    </div>
-    <h1>Вход</h1>
-    <div class="sub">Введите пароль администратора</div>
-    <input id="adminPassword" type="password" placeholder="Пароль" autocomplete="current-password" style="margin-bottom:12px">
-    <div id="adminError" style="color:var(--bad);font-size:13px;margin-bottom:8px;min-height:16px"></div>
-    <button id="adminLoginBtn" style="width:100%">Войти</button>
-    <div class="muted" style="text-align:center;margin-top:16px;font-size:11px">NeoBank Admin · v2.2</div>
-  </div>
-</div>
-
 <!-- APP -->
-<div id="appScreen" class="hidden">
-  <div class="overlay" id="overlay"></div>
-
+<div id="appScreen">
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><div class="brand-logo">N</div><div class="brand-text"><b>NeoBank</b><small>Admin v2.2</small></div></div>
+    <div class="brand"><div class="brand-logo">N</div><div class="brand-text"><b>NeoBank</b><small>Admin v3.1</small></div></div>
 
     <div class="nav-label">Основное</div>
     <button class="nav-item active" data-view="dashboard">
@@ -305,6 +298,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
       Рассылка от банка
     </button>
+    <button class="nav-item" data-view="notifs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/><path d="M3 3l18 18"/></svg>
+      Уведомления
+      <span class="nav-count" id="notifCountBadge">0</span>
+    </button>
+    <button class="nav-item" data-view="danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+      Опасная зона
+    </button>
     <button class="nav-item" data-view="tools">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
       Инструменты
@@ -313,10 +313,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
       Журнал
     </button>
-    <button class="nav-item" id="logoutNav">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-      Выйти
-    </button>
+    <div class="conn" id="connBadge"><i></i><span>Подключение…</span></div>
   </aside>
 
   <main class="main">
@@ -506,6 +503,42 @@
       </div>
     </div>
 
+    <!-- NOTIFS -->
+    <div id="viewNotifs" class="hidden">
+      <div class="card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <input id="nSearch" placeholder="Поиск: пользователь, заголовок, текст..." style="flex:1;min-width:200px;margin:0">
+          <select id="nFilter" style="margin:0;width:auto"><option value="all">Все</option><option value="unread">Непрочитанные</option><option value="read">Прочитанные</option><option value="payment">Платежи</option><option value="transfer">Переводы</option><option value="refund">Возвраты</option><option value="promo">Промо</option><option value="info">Инфо</option></select>
+        </div>
+        <div class="muted" id="nStat" style="margin-bottom:10px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="danger small" id="nDelFiltered">Удалить найденные</button>
+          <button class="secondary small" id="nDelRead">Удалить прочитанные</button>
+          <button class="secondary small" id="nDelUser">Очистить у пользователя…</button>
+          <button class="secondary small" id="nDelOld">Старше N дней…</button>
+          <button class="danger small" id="nDelBank">Очистить рассылки банка</button>
+          <button class="danger small" id="nDelAll">Очистить ВСЕ</button>
+        </div>
+        <div id="nList"></div>
+      </div>
+    </div>
+
+    <!-- DANGER -->
+    <div id="viewDanger" class="hidden">
+      <div class="card">
+        <h2>База данных сервера</h2>
+        <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:13px"><input type="checkbox" id="dBackup" checked style="width:auto;margin:0"> Скачивать резервную копию перед очисткой</label>
+        <div id="dList"><div class="empty">Загрузка…</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="secondary small" id="dRefresh">Обновить счётчики</button>
+          <button class="blue small" id="dImport">Импорт из JSON</button>
+          <button class="warn small" id="dWipeData">Очистить всё, кроме пользователей и магазинов</button>
+        </div>
+        <button class="danger" id="dWipeAll" style="width:100%;margin-top:10px">Очистить ВСЁ на сервере</button>
+        <input type="file" id="dFile" accept=".json,application/json" class="hidden">
+      </div>
+    </div>
+
     <!-- TOOLS -->
     <div id="viewTools" class="hidden">
       <div class="grid-2">
@@ -536,6 +569,8 @@
           <button class="blue" id="exportAll" style="width:100%;margin-bottom:8px">Экспорт всей БД в JSON</button>
           <button class="secondary" id="exportPromos" style="width:100%;margin-bottom:8px">Экспорт промокодов</button>
           <button class="secondary" id="exportUsers" style="width:100%;margin-bottom:8px">Экспорт пользователей</button>
+          <button class="secondary" id="exportUsersCsv" style="width:100%;margin-bottom:8px">Пользователи → CSV</button>
+          <button class="secondary" id="exportTrCsv" style="width:100%;margin-bottom:8px">Переводы → CSV</button>
           <button class="purple" id="loadDemoBtn" style="width:100%">Загрузить демо-данные</button>
         </div>
       </div>
@@ -555,12 +590,12 @@
   </main>
 </div>
 
+<div class="overlay" id="overlay"></div>
 <div id="toastRoot"></div>
 <div id="modalRoot"><div class="modal" id="modalContent"></div></div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, set, get, update, remove, onValue, runTransaction, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+let initializeApp,getDatabase,ref,set,get,update,remove,onValue,runTransaction,push;
 
 const firebaseConfig = {
   apiKey: "AIzaSyAyzXUbPvnS-4_9Zm8k7mQRQctKwqySUc4",
@@ -571,15 +606,35 @@ const firebaseConfig = {
   messagingSenderId: "1014013360833",
   appId: "1:1014013360833:web:660b0ea7f1d304268ab240"
 };
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+let db, OFFLINE=false;
+try{
+  const T=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
+  const B="https://www.gstatic.com/firebasejs/10.12.0/";
+  const [A,D]=await T(Promise.all([import(B+"firebase-app.js"),import(B+"firebase-database.js")]),8000);
+  ({initializeApp}=A); ({getDatabase,ref,set,get,update,remove,onValue,runTransaction,push}=D);
+  db=getDatabase(initializeApp(firebaseConfig));
+}catch(e){
+  OFFLINE=true; db={};
+  const KEY="neobank_local_db", subs=[]; let store={};
+  try{ store=JSON.parse(localStorage.getItem(KEY)||"{}"); }catch{}
+  const P=p=>String(p||"").split("/").filter(Boolean);
+  const getAt=p=>{ let o=store; for(const k of P(p)){ if(o==null||typeof o!=="object") return null; o=o[k]; } return o===undefined?null:o; };
+  const setAt=(p,v)=>{ const a=P(p); if(!a.length){ store=v||{}; return; } let o=store; for(let i=0;i<a.length-1;i++){ if(o[a[i]]==null||typeof o[a[i]]!=="object") o[a[i]]={}; o=o[a[i]]; } const l=a.at(-1); if(v==null) delete o[l]; else o[l]=v; };
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(store)); }catch{} subs.slice().forEach(f=>f()); };
+  const snap=v=>({val:()=>v==null?null:JSON.parse(JSON.stringify(v)),exists:()=>v!=null});
+  ref=(_,p="")=>({path:p});
+  get=async r=>snap(getAt(r.path));
+  set=async(r,v)=>{ setAt(r.path,v); save(); };
+  update=async(r,u)=>{ for(const k in u) setAt((r.path?r.path+"/":"")+k,u[k]); save(); };
+  remove=async r=>{ setAt(r.path,null); save(); };
+  onValue=(r,cb)=>{ const f=()=>cb(snap(getAt(r.path))); subs.push(f); f(); return ()=>{ const i=subs.indexOf(f); if(i>=0) subs.splice(i,1); }; };
+  runTransaction=async(r,fn)=>{ setAt(r.path,fn(getAt(r.path))); save(); };
+  push=r=>({path:r.path,key:"k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});
+}
 
-const ADMIN_PASSWORD = "2012";
-const SESSION_KEY = "neobank_admin_v2";
 const LOG_KEY = "neobank_admin_log";
-const SESSION_TTL = 24 * 3600 * 1000;
 
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id) || document.createElement("div");
 const show = el => el && el.classList.remove('hidden');
 const hide = el => el && el.classList.add('hidden');
 const fmtCard = n => (n||"").replace(/(\d{4})(?=\d)/g,"$1 ");
@@ -757,43 +812,12 @@ async function openSetBalance(login){
   };
 }
 
-/* ---------- LOGIN ---------- */
-console.log("Скрипт админки загружен. Ожидание клика...");
-$("adminLoginBtn").onclick = () => {
-  $("adminError").textContent = "";
-  if($("adminPassword").value === ADMIN_PASSWORD){
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ts: Date.now()}));
-    $("adminPassword").value = "";
-    enterAdmin();
-    logAction("login", "Вход в админку");
-  } else { $("adminError").textContent = "Неверный пароль"; }
-};
-$("adminPassword").addEventListener("keydown", e => { if(e.key === "Enter") $("adminLoginBtn").click(); });
-(function checkSession(){
-  try{
-    const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
-    if(!raw) return;
-    const {ts} = JSON.parse(raw);
-    if(Date.now() - ts < SESSION_TTL) enterAdmin();
-    else { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); }
-  }catch{}
-})();
-
-function enterAdmin(){
-  hide($("loginScreen")); show($("appScreen"));
-  renderSkeletons();
-  startListeners();
-}
-$("logoutNav").onclick = async () => {
-  if(!await askConfirm("Выйти?", "Сессия будет завершена.", "Выйти")) return;
-  sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY);
-  stopListeners(); location.reload();
-};
-
 /* ---------- NAV ---------- */
 const VIEWS = {
   dashboard: {title: "Дашборд", sub: "Обзор системы"},
   users: {title: "Пользователи", sub: "Управление аккаунтами"},
+  notifs: {title: "Уведомления", sub: "Просмотр и удаление"},
+  danger: {title: "Опасная зона", sub: "Очистка и восстановление сервера"},
   shops: {title: "Магазины", sub: "Терминалы и выручка"},
   invoices: {title: "Счета", sub: "Выставленные и оплаченные"},
   chats: {title: "Чаты", sub: "Приватные переписки пользователей"},
@@ -806,7 +830,7 @@ const VIEWS = {
 document.querySelectorAll(".nav-item[data-view]").forEach(btn=>{
   btn.onclick = () => {
     document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
+    btn.classList.add("active"); history.replaceState(null,"","#"+btn.dataset.view);
     const view = btn.dataset.view;
     Object.keys(VIEWS).forEach(v=>hide($("view" + v.charAt(0).toUpperCase() + v.slice(1))));
     show($("view" + view.charAt(0).toUpperCase() + view.slice(1)));
@@ -814,6 +838,8 @@ document.querySelectorAll(".nav-item[data-view]").forEach(btn=>{
     $("viewSub").textContent = VIEWS[view].sub;
     if(view === "dashboard"){ loadDashboard(); setTimeout(drawActivityChart, 30); }
     if(view === "log") renderLog();
+    if(view === "notifs") renderNotifs();
+    if(view === "danger") refreshCounts();
     if(view === "users") renderUsers();
     if(view === "shops") renderShops();
     if(view === "invoices") renderInvoices();
@@ -859,8 +885,9 @@ function startListeners(){
   unsubTransfers = onValue(ref(db,"transfers"), s=>{ allTransfers = s.val()||{}; dataReady.transfers=true; renderTransfers(); renderRecentOps(); loadDashboard(); });
   unsubChats = onValue(ref(db,"chats"), s=>{ allChats = s.val()||{}; renderChats(); updateChatBadge(); });
   unsubBank = onValue(ref(db,"bankMessages"), s=>{ allBankMessages = s.val()||{}; renderBroadcast(); });
+  window._unN = onValue(ref(db,"notifications"), s=>{ allNotifs = s.val()||{}; renderNotifs(); const c=flatNotifs().filter(n=>!n.read).length; const b=$("notifCountBadge"); if(b){ b.textContent=c; b.style.display=c?"":"none"; } });
 }
-function stopListeners(){
+function stopListeners(){ if(window._unN){ window._unN(); window._unN=null; }
   [unsubUsers,unsubShops,unsubInv,unsubPromos,unsubTransfers,unsubChats,unsubBank].forEach(u=>u&&u());
   unsubUsers=unsubShops=unsubInv=unsubPromos=unsubTransfers=unsubChats=unsubBank=null;
 }
@@ -1033,6 +1060,8 @@ function renderUsers(){
             <button class="small" data-act="balance" data-login="${escapeHtml(u.login)}">+₽/−₽</button>
             <button class="small secondary" data-act="setbal" data-login="${escapeHtml(u.login)}">=</button>
             <button class="small secondary" data-act="block" data-login="${escapeHtml(u.login)}">${u.blocked?"Разблок":"Блок"}</button>
+            <button class="small secondary" data-act="notify" data-login="${escapeHtml(u.login)}">Уведомить</button>
+            <button class="small danger" data-act="delete" data-login="${escapeHtml(u.login)}">Удалить</button>
           </td>
         </tr>`).join("")}</tbody>
     </table></div>`;
@@ -1044,6 +1073,8 @@ async function userAction(act, login){
   if(act === "view") return openUserCard(login);
   if(act === "balance") return openBalanceEditor(login);
   if(act === "setbal") return openSetBalance(login);
+  if(act === "notify") return notifyUser(login);
+  if(act === "delete") return deleteUser(login);
   if(act === "block"){
     try{ await update(ref(db,`users/${login}`), {blocked: !u.blocked}); }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
     logAction("block", `${login} → ${!u.blocked ? "заблокирован" : "разблокирован"}`);
@@ -1154,19 +1185,6 @@ async function exportUser(login){
   logAction("exportUser", login);
   toast("Экспорт готов", "ok");
 }
-async function deleteUser(login){
-  if(!await askConfirm("Удалить пользователя?", `${login} и связанные данные (магазин, копилки, чат). Счета/переводы останутся в истории.`, "Удалить", "danger")) return;
-  try{
-    await remove(ref(db,`users/${login}`));
-    await remove(ref(db,`savings/${login}`));
-    await remove(ref(db,`chats/${login}`));
-    if(allShops[login]) await remove(ref(db,`shops/${login}`));
-  }catch(e){ return toast("Ошибка: "+e.message,"bad"); }
-  logAction("deleteUser", login);
-  toast("Пользователь удалён");
-  closeModal();
-}
-
 /* ============ SHOPS ============ */
 $("shopSearch").oninput = debounce(()=>renderShops());
 $("shopSort").onchange = () => renderShops();
@@ -1555,7 +1573,9 @@ function renderBroadcast(){
       <div class="row-between"><b>${escapeHtml(m.title||"(без заголовка)")}</b><span class="muted" style="font-size:10px">${fmtDate(m.ts)}</span></div>
       <div class="muted" style="margin-top:3px;font-size:12px;white-space:pre-line">${escapeHtml(m.text||"")}</div>
       <div class="muted" style="margin-top:4px;font-size:10px">Получателей: ${m.count || (m.recipients?.length||0)}</div>
+      <button class="danger small" data-bdel="${escapeHtml(m.id)}" style="margin-top:6px">Удалить</button>
     </div>`).join("");
+  el.querySelectorAll("[data-bdel]").forEach(b=>b.onclick=async()=>{ if(!await askConfirm("Удалить рассылку?","Она пропадёт у всех пользователей.","Удалить")) return; try{ await remove(ref(db,`bankMessages/${b.dataset.bdel}`)); logAction("deleteBankMsg",b.dataset.bdel); toast("Рассылка удалена"); }catch(e){ toast("Ошибка: "+e.message,"bad"); } });
 }
 
 /* ============ TOOLS ============ */
@@ -1714,6 +1734,139 @@ $("clearLog").onclick = async () => {
   renderLog();
   toast("Журнал очищен");
 };
+
+/* ============ v3.0: УВЕДОМЛЕНИЯ ============ */
+let allNotifs = {};
+const flatNotifs = () => Object.entries(allNotifs).flatMap(([login,o]) => Object.entries(o||{}).map(([id,n]) => ({login,id,...n})));
+async function nullPaths(paths){
+  for(let i=0;i<paths.length;i+=400){ const u={}; paths.slice(i,i+400).forEach(p=>u[p]=null); await update(ref(db),u); }
+}
+const nPath = n => `notifications/${n.login}/${n.id}`;
+function filteredNotifs(){
+  const q = $("nSearch").value.trim().toLowerCase(), f = $("nFilter").value;
+  let a = flatNotifs().sort((x,y)=>(y.ts||0)-(x.ts||0));
+  if(f==="unread") a = a.filter(n=>!n.read); else if(f==="read") a = a.filter(n=>n.read); else if(f!=="all") a = a.filter(n=>n.kind===f);
+  if(q) a = a.filter(n=>`${n.login} ${n.title||""} ${n.text||""}`.toLowerCase().includes(q));
+  return a;
+}
+function renderNotifs(){
+  const el = $("nList"); if(!el) return;
+  const a = filteredNotifs();
+  $("nStat").textContent = `Всего: ${flatNotifs().length} · показано: ${a.length}`;
+  if(!a.length){ el.innerHTML = "<div class='empty'><div>Уведомлений нет</div></div>"; return; }
+  el.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Кому</th><th>Уведомление</th><th>Тип</th><th>Дата</th><th style="text-align:right"></th></tr></thead><tbody>${a.slice(0,300).map(n=>`
+    <tr><td data-label="Кому"><b>${escapeHtml(n.login)}</b></td>
+    <td data-label="Текст"><div>${n.read?"":"● "}<b>${escapeHtml(n.title||"")}</b></div><div class="muted" style="font-size:12px">${escapeHtml(n.text||"")}</div></td>
+    <td data-label="Тип"><span class="badge blue">${escapeHtml(n.kind||"info")}</span></td>
+    <td data-label="Дата" class="muted">${fmtDate(n.ts)}</td>
+    <td class="actions"><button class="small danger" data-ndel="${escapeHtml(n.login)}|${escapeHtml(n.id)}">Удалить</button></td></tr>`).join("")}</tbody></table></div>${a.length>300?`<div class="muted" style="margin-top:8px">Показаны первые 300 — используйте «Удалить найденные» для всех.</div>`:""}`;
+  el.querySelectorAll("[data-ndel]").forEach(b=>b.onclick=async()=>{
+    const [login,id] = b.dataset.ndel.split("|");
+    try{ await remove(ref(db,`notifications/${login}/${id}`)); toast("Удалено"); }catch(e){ toast("Ошибка: "+e.message,"bad"); }
+  });
+}
+async function delNotifs(list, label){
+  if(!list.length) return toast("Нечего удалять","info");
+  if(!await askConfirm(label, `Будет удалено уведомлений: ${list.length}`, "Удалить")) return;
+  try{ await nullPaths(list.map(nPath)); logAction("deleteNotifs", `${label}: ${list.length}`); toast(`Удалено: ${list.length}`); }catch(e){ toast("Ошибка: "+e.message,"bad"); }
+}
+["nSearch","nFilter"].forEach(id => $(id).addEventListener("input", debounce(renderNotifs, 200)));
+$("nDelFiltered").onclick = () => delNotifs(filteredNotifs(), "Удалить найденные?");
+$("nDelRead").onclick = () => delNotifs(flatNotifs().filter(n=>n.read), "Удалить прочитанные?");
+$("nDelUser").onclick = async () => {
+  const l = await askText("Очистить у пользователя","Логин пользователя","login"); if(!l) return;
+  if(!allNotifs[l]) return toast("У пользователя нет уведомлений","info");
+  delNotifs(flatNotifs().filter(n=>n.login===l), `Очистить уведомления «${l}»?`);
+};
+$("nDelOld").onclick = async () => {
+  const d = parseInt(await askText("Старше N дней","Удалить уведомления старше …","30","30")); if(!d||d<=0) return;
+  const lim = Date.now()-d*864e5; delNotifs(flatNotifs().filter(n=>(n.ts||0)<lim), `Удалить старше ${d} дн.?`);
+};
+$("nDelBank").onclick = async () => {
+  if(!await askConfirm("Очистить рассылки банка?","Все сообщения от банка исчезнут у пользователей.","Очистить")) return;
+  try{ await remove(ref(db,"bankMessages")); logAction("clearBankMessages","all"); toast("Рассылки очищены"); }catch(e){ toast("Ошибка: "+e.message,"bad"); }
+};
+$("nDelAll").onclick = async () => {
+  if(!await askConfirm("Очистить ВСЕ уведомления?",`Всех пользователей: ${flatNotifs().length} шт.`,"Очистить")) return;
+  try{ await remove(ref(db,"notifications")); logAction("clearAllNotifs","all"); toast("Все уведомления очищены"); }catch(e){ toast("Ошибка: "+e.message,"bad"); }
+};
+async function notifyUser(login){
+  const title = await askText("Уведомление для "+login,"Заголовок","Важно"); if(!title) return;
+  const text = await askText("Текст уведомления","Что написать пользователю?","Текст") ; if(text===null) return;
+  const id = push(ref(db,`notifications/${login}`)).key;
+  try{ await set(ref(db,`notifications/${login}/${id}`),{title,text,kind:"info",ts:Date.now(),read:false}); logAction("notifyUser",`${login}: ${title}`); toast("Отправлено"); }catch(e){ toast("Ошибка: "+e.message,"bad"); }
+}
+async function deleteUser(login){
+  if(!await askConfirm(`Удалить «${login}»?`,"Аккаунт, магазин, копилки, уведомления и чаты будут удалены. Баланс сгорит.","Удалить")) return;
+  try{
+    if(document.getElementById("dBackup")?.checked){ const s = await get(ref(db,`users/${login}`)); downloadJSON({login, user:s.val()}, `user_${login}_backup.json`); }
+    await nullPaths([`users/${login}`,`shops/${login}`,`savings/${login}`,`notifications/${login}`,`chats/${login}`]);
+    logAction("deleteUser", login); toast("Пользователь удалён"); closeModal();
+  }catch(e){ toast("Ошибка: "+e.message,"bad"); }
+}
+
+/* ============ v3.0: ОПАСНАЯ ЗОНА ============ */
+const COLS = [["users","Пользователи"],["shops","Магазины"],["invoices","Счета"],["promocodes","Промокоды"],["transfers","Переводы"],["chats","Чаты"],["notifications","Уведомления"],["bankMessages","Рассылки банка"],["savings","Копилки"],["admin_log","Журнал в БД"]];
+async function refreshCounts(){
+  const el = $("dList"); el.innerHTML = "<div class='empty'>Считаю…</div>";
+  try{
+    const snaps = await Promise.all(COLS.map(([k])=>get(ref(db,k))));
+    el.innerHTML = COLS.map(([k,name],i)=>{ const n = snaps[i].exists() ? Object.keys(snaps[i].val()).length : 0;
+      return `<div class="row-between" style="padding:10px 0;border-bottom:1px solid var(--border);gap:8px"><div><b>${name}</b> <span class="muted">/${k}</span><div class="muted" style="font-size:12px">Записей: ${n}</div></div>
+      <div style="display:flex;gap:6px"><button class="secondary small" data-dexp="${k}">JSON</button><button class="danger small" data-dclr="${k}" ${n?"":"disabled"}>Очистить</button></div></div>`; }).join("");
+    el.querySelectorAll("[data-dexp]").forEach(b=>b.onclick=async()=>{ const s=await get(ref(db,b.dataset.dexp)); downloadJSON(s.val()||{}, `${b.dataset.dexp}.json`); });
+    el.querySelectorAll("[data-dclr]").forEach(b=>b.onclick=()=>wipe([b.dataset.dclr]));
+  }catch(e){ el.innerHTML = `<div class='empty'>Ошибка: ${escapeHtml(e.message)}</div>`; }
+}
+async function wipe(keys, needWord){
+  const names = keys.map(k=>COLS.find(c=>c[0]===k)?.[1]||k).join(", ");
+  if(!await askConfirm("Очистить на сервере?", names, "Далее")) return;
+  if(needWord && (await askText("Подтверждение","Введите слово УДАЛИТЬ, чтобы продолжить","УДАЛИТЬ")) !== "УДАЛИТЬ") return toast("Отменено","info");
+  try{
+    if($("dBackup").checked){ const bk={}; for(const k of keys){ bk[k]=(await get(ref(db,k))).val(); } downloadJSON(bk, `backup_${new Date().toISOString().slice(0,16).replace(/[:T]/g,"-")}.json`); }
+    const u={}; keys.forEach(k=>u[k]=null); await update(ref(db),u);
+    logAction("wipe", keys.join(",")); toast("Очищено"); refreshCounts();
+  }catch(e){ toast("Ошибка: "+e.message,"bad"); }
+}
+$("dRefresh").onclick = refreshCounts;
+$("dWipeAll").onclick = () => wipe(COLS.map(c=>c[0]), true);
+$("dWipeData").onclick = () => wipe(COLS.map(c=>c[0]).filter(k=>k!=="users"&&k!=="shops"), true);
+$("dImport").onclick = () => $("dFile").click();
+$("dFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value=""; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text()); const keys = Object.keys(data).filter(k=>COLS.some(c=>c[0]===k));
+    if(!keys.length) return toast("В файле нет известных разделов","bad");
+    if(!await askConfirm("Импортировать?",`Разделы: ${keys.join(", ")}. Они будут заменены.`,"Импорт","warn")) return;
+    for(const k of keys) await set(ref(db,k), data[k]);
+    logAction("import", keys.join(",")); toast("Импортировано"); refreshCounts();
+  }catch(err){ toast("Ошибка файла: "+err.message,"bad"); }
+};
+
+/* ============ v3.1 ============ */
+window.addEventListener("error", e => toast("Ошибка: " + (e.message||"неизвестная"), "bad"));
+window.addEventListener("unhandledrejection", e => toast("Ошибка: " + (e.reason?.message||e.reason), "bad"));
+document.addEventListener("keydown", e => {
+  if(e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    const i = document.querySelector("main > div:not(.hidden) input"); if(i){ e.preventDefault(); i.focus(); }
+  }
+});
+function downloadCSV(rows, name){
+  const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const blob = new Blob(["\ufeff" + rows.map(r=>r.map(q).join(";")).join("\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 100);
+}
+$("exportUsersCsv").onclick = () => { downloadCSV([["login","card","balance","blocked","createdAt"], ...Object.entries(allUsers).map(([l,u])=>[l,u.card,u.balance||0,!!u.blocked,u.createdAt?new Date(u.createdAt).toISOString():""])], `users_${Date.now()}.csv`); toast("CSV готов"); };
+$("exportTrCsv").onclick = () => { downloadCSV([["from","to","amount","type","comment","date"], ...Object.values(allTransfers).map(t=>[t.from,t.to,t.amount,t.type||"transfer",t.comment,t.ts?new Date(t.ts).toISOString():""])], `transfers_${Date.now()}.csv`); toast("CSV готов"); };
+
+const cb = $("connBadge");
+cb.querySelector("span").textContent = OFFLINE ? "Локальный режим" : "Firebase · онлайн";
+cb.classList.toggle("off", OFFLINE);
+if(OFFLINE) toast("Firebase недоступен — работаю локально (данные в браузере)", "info");
+renderSkeletons();
+startListeners();
+document.querySelector(`.nav-item[data-view="${location.hash.slice(1)}"]`)?.click();
 </script>
 </body>
 </html>
