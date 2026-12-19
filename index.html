@@ -251,6 +251,10 @@
   .conn{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--muted2)}
   .conn i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
   .conn.off i{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
+  .field label{display:block;font-size:12px;font-weight:700;color:var(--muted2);margin-bottom:7px}
+  #maintenanceTitle,#maintenanceMessage{width:100%;box-sizing:border-box;background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px;font:inherit;outline:none}
+  #maintenanceTitle:focus,#maintenanceMessage:focus{border-color:var(--accent)}
+  #maintenanceMessage{resize:vertical;min-height:105px}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -308,6 +312,10 @@
     <button class="nav-item" data-view="tools">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
       Инструменты
+    </button>
+    <button class="nav-item" data-view="mode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Режим сайта
     </button>
     <button class="nav-item" data-view="log">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
@@ -576,6 +584,41 @@
       </div>
     </div>
 
+    <!-- SITE MODE -->
+    <div id="viewMode" class="hidden">
+      <div class="card" style="margin-bottom:18px">
+        <div class="toolbar" style="align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <h2 style="margin:0 0 5px">Режим работы NeoBank</h2>
+            <div class="muted" style="font-size:13px">Настройка общего состояния сайта для всех посетителей</div>
+          </div>
+          <span id="siteModeBadge" class="badge" style="font-size:12px;padding:8px 12px">Загрузка статуса…</span>
+        </div>
+        <div id="siteModeConnectionNote" class="muted" style="font-size:12px;margin:12px 0 16px"></div>
+        <div class="grid-2" style="gap:14px">
+          <button id="normalModeBtn" class="secondary" style="min-height:54px;border-color:#16a34a;color:#16a34a">● Включить обычный банк</button>
+          <button id="maintenanceModeBtn" class="secondary" style="min-height:54px;border-color:#f59e0b;color:#f59e0b">● Включить технические работы</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Сообщение о технических работах</h2>
+        <div class="field" style="margin:14px 0">
+          <label for="maintenanceTitle">Заголовок</label>
+          <input id="maintenanceTitle" maxlength="120" placeholder="NeoBank временно приостановил работу">
+        </div>
+        <div class="field" style="margin:14px 0">
+          <label for="maintenanceMessage">Текст сообщения</label>
+          <textarea id="maintenanceMessage" rows="4" maxlength="500" placeholder="Проект закрыт на техническое обслуживание и доработку"></textarea>
+        </div>
+        <div class="muted" style="font-size:12px;margin:0 0 14px">Текст будет сохранён в Firebase и станет доступен основному сайту после подключения этого режима.</div>
+        <button id="saveMaintenanceText" style="min-width:190px">Сохранить текст</button>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h2>Как это работает</h2>
+        <div class="muted" style="font-size:13px;line-height:1.7">Статус и текст хранятся в Firebase Realtime Database по адресу <b>siteMode</b>. Изменения синхронизируются между устройствами. Если Firebase недоступен, панель предупредит об этом и не будет выдавать локальное сохранение за общее.</div>
+      </div>
+    </div>
+
     <!-- LOG -->
     <div id="viewLog" class="hidden">
       <div class="card">
@@ -812,6 +855,82 @@ async function openSetBalance(login){
   };
 }
 
+/* ---------- SITE MODE ---------- */
+let currentSiteMode = {mode:"normal", title:"NeoBank временно приостановил работу", message:"Проект закрыт на техническое обслуживание и доработку"};
+let unsubSiteMode = null;
+function renderSiteModeStatus(){
+  const badge = $("siteModeBadge");
+  if(!badge) return;
+  const maintenance = currentSiteMode.mode === "maintenance";
+  badge.textContent = maintenance ? "● Технические работы" : "● Обычный банк работает";
+  badge.style.background = maintenance ? "rgba(245,158,11,.14)" : "rgba(34,197,94,.14)";
+  badge.style.color = maintenance ? "#f59e0b" : "#22c55e";
+  badge.style.border = "1px solid " + (maintenance ? "rgba(245,158,11,.35)" : "rgba(34,197,94,.35)");
+}
+function startSiteModeListener(){
+  if(unsubSiteMode) unsubSiteMode();
+  try{
+    unsubSiteMode = onValue(ref(db,"siteMode"), snap=>{
+      const value = snap.val();
+      if(value && typeof value === "object") currentSiteMode = {...currentSiteMode,...value};
+      renderSiteModeStatus();
+      const note = $("siteModeConnectionNote");
+      if(note) note.textContent = OFFLINE ? "Нет соединения с Firebase: изменения не будут общими." : "Подключено к Firebase · общая настройка сайта";
+      const title = $("maintenanceTitle"), message = $("maintenanceMessage");
+      if(title && !title.dataset.edited) title.value = currentSiteMode.title || "";
+      if(message && !message.dataset.edited) message.value = currentSiteMode.message || "";
+    }, err=>{
+      const note = $("siteModeConnectionNote");
+      if(note) note.textContent = "Не удалось прочитать статус из Firebase: " + err.message;
+    });
+  }catch(e){
+    const note = $("siteModeConnectionNote");
+    if(note) note.textContent = "Ошибка подключения к Firebase: " + e.message;
+  }
+}
+async function changeSiteMode(mode){
+  const isMaintenance = mode === "maintenance";
+  const label = isMaintenance ? "технические работы" : "обычный банк";
+  if(!await askConfirm("Изменить режим сайта?", "Все посетители увидят режим «"+label+"» после подключения основного сайта к общей настройке Firebase.", "Подтвердить", "warn")) return;
+  if(OFFLINE) return toast("Нет подключения к Firebase. Общий режим не изменён.","bad");
+  const next = {
+    mode,
+    title: ($("maintenanceTitle").value.trim() || currentSiteMode.title || "NeoBank временно приостановил работу"),
+    message: ($("maintenanceMessage").value.trim() || currentSiteMode.message || "Проект закрыт на техническое обслуживание и доработку"),
+    updatedAt: Date.now(),
+    updatedBy: "admin"
+  };
+  try{
+    await set(ref(db,"siteMode"),next);
+    currentSiteMode = next;
+    renderSiteModeStatus();
+    logAction("siteMode", isMaintenance ? "Включены технические работы" : "Включён обычный банк");
+    toast(isMaintenance ? "Технические работы включены" : "Обычный банк включён");
+  }catch(e){ toast("Не удалось изменить режим: "+e.message,"bad"); }
+}
+$("normalModeBtn").onclick = () => changeSiteMode("normal");
+$("maintenanceModeBtn").onclick = () => changeSiteMode("maintenance");
+["maintenanceTitle","maintenanceMessage"].forEach(id=>{
+  const el = $(id);
+  el.addEventListener("input",()=>{ el.dataset.edited="1"; });
+});
+$("saveMaintenanceText").onclick = async ()=>{
+  if(OFFLINE) return toast("Нет подключения к Firebase. Текст не сохранён для всех.","bad");
+  const title = $("maintenanceTitle").value.trim();
+  const message = $("maintenanceMessage").value.trim();
+  if(!title || !message) return toast("Заполни заголовок и текст сообщения","bad");
+  if(!await askConfirm("Сохранить сообщение?","Текст будет обновлён в общей настройке Firebase.","Сохранить","warn")) return;
+  try{
+    const next = {...currentSiteMode,title,message,updatedAt:Date.now(),updatedBy:"admin"};
+    await set(ref(db,"siteMode"),next);
+    currentSiteMode = next;
+    $("maintenanceTitle").dataset.edited = "";
+    $("maintenanceMessage").dataset.edited = "";
+    logAction("siteModeText","Обновлён заголовок и текст технических работ");
+    toast("Текст сохранён");
+  }catch(e){ toast("Ошибка сохранения: "+e.message,"bad"); }
+};
+
 /* ---------- NAV ---------- */
 const VIEWS = {
   dashboard: {title: "Дашборд", sub: "Обзор системы"},
@@ -826,6 +945,7 @@ const VIEWS = {
   broadcast: {title: "Рассылка", sub: "Сообщения от банка"},
   tools: {title: "Инструменты", sub: "Массовые операции и экспорт"},
   log: {title: "Журнал", sub: "Действия администратора"},
+  mode: {title: "Режим сайта", sub: "Обычный банк и технические работы"},
 };
 document.querySelectorAll(".nav-item[data-view]").forEach(btn=>{
   btn.onclick = () => {
@@ -838,6 +958,12 @@ document.querySelectorAll(".nav-item[data-view]").forEach(btn=>{
     $("viewSub").textContent = VIEWS[view].sub;
     if(view === "dashboard"){ loadDashboard(); setTimeout(drawActivityChart, 30); }
     if(view === "log") renderLog();
+    if(view === "mode"){
+      renderSiteModeStatus();
+      if(!$("maintenanceTitle").dataset.edited) $("maintenanceTitle").value = currentSiteMode.title || "";
+      if(!$("maintenanceMessage").dataset.edited) $("maintenanceMessage").value = currentSiteMode.message || "";
+      startSiteModeListener();
+    }
     if(view === "notifs") renderNotifs();
     if(view === "danger") refreshCounts();
     if(view === "users") renderUsers();
@@ -1866,6 +1992,7 @@ cb.classList.toggle("off", OFFLINE);
 if(OFFLINE) toast("Firebase недоступен — работаю локально (данные в браузере)", "info");
 renderSkeletons();
 startListeners();
+startSiteModeListener();
 document.querySelector(`.nav-item[data-view="${location.hash.slice(1)}"]`)?.click();
 </script>
 </body>
