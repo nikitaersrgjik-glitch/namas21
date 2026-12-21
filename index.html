@@ -256,6 +256,11 @@
   #maintenanceTitle:focus,#maintenanceMessage:focus{border-color:var(--accent)}
   #maintenanceMessage{resize:vertical;min-height:105px}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.admin-user-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center;background:linear-gradient(135deg,#d1fae5,#6ee7b7);color:#065f46;font-weight:900;border:2px solid #a7f3d0;box-shadow:0 3px 10px #04785720}
+.admin-user-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.admin-avatar-preview{width:104px;height:104px;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin:0 auto 10px;background:linear-gradient(135deg,#d1fae5,#6ee7b7);color:#065f46;font-size:36px;font-weight:900;border:3px solid #a7f3d0;box-shadow:0 8px 24px #04785720}
+.admin-avatar-preview img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -273,6 +278,10 @@
     <button class="nav-item" data-view="users">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
       Пользователи
+    </button>
+    <button class="nav-item" data-view="premium">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.1L21 9l-4.8 4.2 1.4 6.8L12 16.7 6.4 20l1.4-6.8L3 9l6.6-.9L12 2z"/></svg>
+      NeoStyle PLUS
     </button>
     <button class="nav-item" data-view="shops">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M3 9v11h18V9M3 9h18"/></svg>
@@ -387,6 +396,39 @@
           </select>
         </div>
         <div id="userList"></div>
+      </div>
+    </div>
+
+    <!-- PREMIUM -->
+    <div id="viewPremium" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>✦ Выдать премиум</h2>
+          <div class="field" style="margin-bottom:10px"><label for="premiumUser">Пользователь</label><select id="premiumUser"></select></div>
+          <div class="field" style="margin-bottom:10px"><label for="premiumTerm">Срок подписки</label>
+            <select id="premiumTerm"><option value="forever">Навсегда</option><option value="days">Количество дней</option><option value="date">До выбранной даты</option></select>
+          </div>
+          <div class="field hidden" id="premiumDaysWrap" style="margin-bottom:10px"><label for="premiumDays">Количество дней</label><input id="premiumDays" type="number" min="1" step="1" value="30"></div>
+          <div class="field hidden" id="premiumDateWrap" style="margin-bottom:10px"><label for="premiumDate">Дата окончания</label><input id="premiumDate" type="date"></div>
+          <button id="premiumGrantBtn" style="width:100%">Выдать NeoStyle PLUS</button>
+          <div class="muted" style="margin-top:9px">Можно выдать на любой срок или навсегда. Выдача не списывает деньги с пользователя.</div>
+        </div>
+        <div class="card">
+          <h2>💸 Получатель оплаты премиума</h2>
+          <div class="field" style="margin-bottom:10px"><label for="premiumRecipient">Кому направлять поступления</label><select id="premiumRecipient"></select></div>
+          <button id="premiumRecipientSave" class="blue" style="width:100%">Сохранить получателя</button>
+          <div class="muted" id="premiumRecipientInfo" style="margin-top:10px">Настройка получателя хранится в Firebase.</div>
+          <div class="muted" style="margin-top:8px">Это настройка для платёжного модуля. Чтобы реальные покупки перечисляли средства выбранному пользователю, код покупки основного сайта тоже должен читать этот параметр и выполнять перевод.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row-between"><h2 style="margin:0">✦ Пользователи с премиумом</h2><span class="badge purple" id="premiumCount">0</span></div>
+        <div class="toolbar" style="margin-top:12px"><input id="premiumSearch" placeholder="Поиск по логину..."><button class="secondary small" id="premiumRefresh">Обновить</button></div>
+        <div id="premiumList"><div class="empty">Загрузка…</div></div>
+      </div>
+      <div class="card">
+        <h2>История поступлений за премиум</h2>
+        <div id="premiumPaymentsList"><div class="empty">Пока нет записей о поступлениях</div></div>
       </div>
     </div>
 
@@ -935,6 +977,7 @@ $("saveMaintenanceText").onclick = async ()=>{
 const VIEWS = {
   dashboard: {title: "Дашборд", sub: "Обзор системы"},
   users: {title: "Пользователи", sub: "Управление аккаунтами"},
+  premium: {title: "NeoStyle PLUS", sub: "Выдача подписки, список владельцев и получатель оплат"},
   notifs: {title: "Уведомления", sub: "Просмотр и удаление"},
   danger: {title: "Опасная зона", sub: "Очистка и восстановление сервера"},
   shops: {title: "Магазины", sub: "Терминалы и выручка"},
@@ -967,6 +1010,7 @@ document.querySelectorAll(".nav-item[data-view]").forEach(btn=>{
     if(view === "notifs") renderNotifs();
     if(view === "danger") refreshCounts();
     if(view === "users") renderUsers();
+    if(view === "premium") renderPremium();
     if(view === "shops") renderShops();
     if(view === "invoices") renderInvoices();
     if(view === "chats") renderChats();
@@ -1004,7 +1048,7 @@ let dataReady = {users:false, shops:false, invoices:false, promos:false, transfe
 
 function startListeners(){
   stopListeners();
-  unsubUsers = onValue(ref(db,"users"), s=>{ allUsers = s.val()||{}; dataReady.users=true; renderUsers(); loadDashboard(); updateChatBadge(); }, e=>showDataAlert("users: "+e.message));
+  unsubUsers = onValue(ref(db,"users"), s=>{ allUsers = s.val()||{}; dataReady.users=true; renderUsers(); if(!$("viewPremium").classList.contains("hidden")) renderPremium(); loadDashboard(); updateChatBadge(); }, e=>showDataAlert("users: "+e.message));
   unsubShops = onValue(ref(db,"shops"), s=>{ allShops = s.val()||{}; dataReady.shops=true; renderShops(); loadDashboard(); });
   unsubInv = onValue(ref(db,"invoices"), s=>{ allInvoices = s.val()||{}; dataReady.invoices=true; renderInvoices(); renderShops(); loadDashboard(); });
   unsubPromos = onValue(ref(db,"promocodes"), s=>{ allPromos = s.val()||{}; dataReady.promos=true; renderPromos(); loadDashboard(); });
@@ -1152,6 +1196,12 @@ $("userSearch").oninput = debounce(()=>renderUsers());
 $("userFilter").onchange = () => renderUsers();
 $("userSort").onchange = () => renderUsers();
 
+function adminAvatarMarkup(u){
+  const login=String(u?.login||"?");
+  const avatar=typeof u?.avatar==="string" && u.avatar.startsWith("data:image/") ? u.avatar : "";
+  return avatar ? `<img src="${avatar}" alt="Аватар ${escapeHtml(login)}">` : escapeHtml(login.slice(0,1).toUpperCase());
+}
+
 function renderUsers(){
   const q = $("userSearch").value.trim().toLowerCase();
   const filter = $("userFilter").value;
@@ -1176,7 +1226,7 @@ function renderUsers(){
       <thead><tr><th>Логин</th><th>Карта</th><th>Баланс</th><th>Магазин</th><th>Статус</th><th style="text-align:right">Действия</th></tr></thead>
       <tbody>${arr.map(u=>`
         <tr>
-          <td data-label="Логин"><div><b>${escapeHtml(u.login)}</b>${u.createdAt?`<div class="muted" style="font-size:10px">${fmtDate(u.createdAt)}</div>`:""}</div></td>
+          <td data-label="Логин"><div style="display:flex;align-items:center;gap:9px"><span class="admin-user-avatar">${adminAvatarMarkup(u)}</span><div><b>${escapeHtml(u.login)}</b>${u.createdAt?`<div class="muted" style="font-size:10px">${fmtDate(u.createdAt)}</div>`:""}</div></div></td>
           <td data-label="Карта" class="mono">${fmtCard(u.card||"")}</td>
           <td data-label="Баланс"><b class="accent">${fmtMoney(u.balance||0)}</b></td>
           <td data-label="Магазин">${allShops[u.login] ? `<span class="badge purple">${escapeHtml(allShops[u.login].name)}</span>` : `<span class="muted">—</span>`}</td>
@@ -1223,6 +1273,11 @@ async function openUserCard(login){
       <div class="sub" style="margin:0">${u.blocked ? '<span class="badge bad">Заблокирован</span>' : '<span class="badge ok">Активен</span>'}</div></div>
       <button class="icon secondary small" id="modalCloseBtn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </div>
+    <div style="display:flex;align-items:center;gap:16px;padding:14px;margin:0 0 14px;background:var(--card2);border-radius:14px">
+      <div class="admin-avatar-preview">${adminAvatarMarkup(u)}</div>
+      <div style="min-width:0;flex:1"><b>Фотография профиля</b><div class="muted" style="font-size:11px;margin-top:4px">${u.avatar ? "У пользователя установлена фотография" : "Пользователь не загружал фотографию"}</div>
+      ${u.avatar ? `<button class="small danger" id="ucRemoveAvatar" style="margin-top:9px">Удалить фото профиля</button>` : `<span class="muted" style="font-size:11px;display:block;margin-top:8px">Нет фотографии для удаления</span>`}</div>
+    </div>
     <div class="grid-2" style="margin-bottom:14px">
       <div style="background:var(--card2);padding:12px;border-radius:10px"><div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.5px">Баланс</div><div style="font-size:20px;font-weight:800;color:var(--accent);margin-top:2px">${fmtMoney(u.balance||0)}</div></div>
       <div style="background:var(--card2);padding:12px;border-radius:10px"><div class="muted" style="font-size:10px;text-transform:uppercase;letter-spacing:.5px">Карта</div><div class="mono" style="margin-top:4px">${fmtCard(u.card||"")}</div></div>
@@ -1248,12 +1303,29 @@ async function openUserCard(login){
     </div>` : ""}`;
   openModal(html);
   $("modalCloseBtn").onclick = () => closeModal();
+  const removeAvatarBtn = $("ucRemoveAvatar");
+  if(removeAvatarBtn) removeAvatarBtn.onclick = () => removeUserAvatar(login);
   $("ucBalance").onclick = () => { closeModal(); setTimeout(()=>openBalanceEditor(login), 100); };
   $("ucEditLogin").onclick = () => editLogin(login);
   $("ucEditPassword").onclick = () => editPassword(login);
   $("ucRegenCard").onclick = () => regenCard(login);
   $("ucExport").onclick = () => exportUser(login);
   $("ucDelete").onclick = () => deleteUser(login);
+}
+
+async function removeUserAvatar(login){
+  const u=allUsers[login];
+  if(!u || !u.avatar) return toast("У пользователя нет фотографии","info");
+  if(!await askConfirm("Удалить фотографию профиля?",`Фото пользователя ${login} будет удалено. Сам аккаунт и остальные данные останутся без изменений.`,"Удалить фото","warn")) return;
+  try{
+    await remove(ref(db,`users/${login}/avatar`));
+    if(allUsers[login]) delete allUsers[login].avatar;
+    logAction("avatarRemove",`Удалена фотография профиля пользователя ${login}`);
+    toast("Фотография профиля удалена");
+    closeModal();
+    renderUsers();
+    openUserCard(login);
+  }catch(e){toast("Не удалось удалить фото: "+e.message,"bad");}
 }
 
 async function editLogin(oldLogin){
@@ -1311,6 +1383,101 @@ async function exportUser(login){
   logAction("exportUser", login);
   toast("Экспорт готов", "ok");
 }
+
+/* ============ PREMIUM ADMIN ============ */
+const PREMIUM_FOREVER_TS = 2534023007990000;
+const premiumUntil = u => Number(u?.themeSubUntil||0);
+const premiumActive = u => premiumUntil(u) > Date.now();
+$("premiumTerm").onchange = () => {
+  const t=$("premiumTerm").value;
+  $("premiumDaysWrap").classList.toggle("hidden",t!=="days");
+  $("premiumDateWrap").classList.toggle("hidden",t!=="date");
+};
+$("premiumSearch").oninput = debounce(renderPremium,180);
+$("premiumRefresh").onclick = renderPremium;
+
+function premiumUserOptions(selected=""){
+  const users=Object.keys(allUsers).sort((a,b)=>a.localeCompare(b));
+  return users.map(l=>`<option value="${escapeHtml(l)}" ${l===selected?"selected":""}>${escapeHtml(l)}</option>`).join("");
+}
+async function renderPremium(){
+  const userSel=$("premiumUser"), recipientSel=$("premiumRecipient");
+  const oldUser=userSel.value, oldRecipient=recipientSel.value;
+  const opts=premiumUserOptions(oldUser);
+  userSel.innerHTML=opts || `<option value="">Нет пользователей</option>`;
+  recipientSel.innerHTML=`<option value="">Не выбран</option>`+premiumUserOptions(oldRecipient);
+  try{
+    const cfg=await get(ref(db,"premiumSettings/recipientLogin"));
+    const saved=cfg.val()||"";
+    if(saved && allUsers[saved]) recipientSel.value=saved;
+    $("premiumRecipientInfo").textContent=saved
+      ? `Сейчас выбран получатель: ${saved}`
+      : "Получатель пока не выбран.";
+  }catch(e){ $("premiumRecipientInfo").textContent="Не удалось загрузить настройку: "+e.message; }
+
+  const q=$("premiumSearch").value.trim().toLowerCase();
+  const active=Object.entries(allUsers).filter(([login,u])=>premiumActive(u) && login.toLowerCase().includes(q))
+    .sort((a,b)=>premiumUntil(b[1])-premiumUntil(a[1]));
+  $("premiumCount").textContent=String(Object.values(allUsers).filter(premiumActive).length);
+  $("premiumList").innerHTML=active.length ? `<div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Пользователь</th><th>Статус</th><th>До какого числа</th><th style="text-align:right">Действие</th></tr></thead>
+    <tbody>${active.map(([login,u])=>`<tr>
+      <td data-label="Пользователь"><b>${escapeHtml(login)}</b></td>
+      <td data-label="Статус"><span class="badge purple">✦ PLUS</span></td>
+      <td data-label="Действует до">${premiumUntil(u)>=PREMIUM_FOREVER_TS-1000000?"Навсегда":fmtDate(premiumUntil(u))}</td>
+      <td class="actions"><button class="small danger" data-premium-revoke="${escapeHtml(login)}">Снять премиум</button></td>
+    </tr>`).join("")}</tbody></table></div>` : `<div class="empty">Активных подписок не найдено</div>`;
+  $("premiumList").querySelectorAll("[data-premium-revoke]").forEach(b=>b.onclick=()=>revokePremium(b.dataset.premiumRevoke));
+
+  try{
+    const ps=await get(ref(db,"premiumPayments"));
+    const payments=Object.entries(ps.val()||{}).map(([id,p])=>({id,...p})).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,100);
+    $("premiumPaymentsList").innerHTML=payments.length?`<div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Дата</th><th>Покупатель</th><th>Сумма</th><th>Получатель</th><th>Статус</th></tr></thead>
+      <tbody>${payments.map(p=>`<tr><td data-label="Дата">${fmtDate(p.ts)}</td><td data-label="Покупатель">${escapeHtml(p.login||"—")}</td><td data-label="Сумма"><b>${fmtMoney(Number(p.amount)||0)}</b></td><td data-label="Получатель">${escapeHtml(p.recipientLogin||"—")}</td><td data-label="Статус"><span class="badge ${p.status==="paid"?"ok":"muted"}">${escapeHtml(p.status||"запись")}</span></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Поступлений пока нет. Здесь появятся записи, если платёжный модуль основного сайта будет записывать их в premiumPayments.</div>`;
+  }catch(e){ $("premiumPaymentsList").innerHTML=`<div class="empty">Не удалось загрузить историю: ${escapeHtml(e.message)}</div>`; }
+}
+$("premiumGrantBtn").onclick=async()=>{
+  const login=$("premiumUser").value, term=$("premiumTerm").value;
+  if(!login || !allUsers[login]) return toast("Выберите пользователя","bad");
+  let until;
+  if(term==="forever") until=PREMIUM_FOREVER_TS;
+  else if(term==="days"){
+    const days=Number($("premiumDays").value);
+    if(!Number.isFinite(days)||days<1||days>365000) return toast("Укажите срок от 1 до 365000 дней","bad");
+    until=Date.now()+Math.round(days)*86400000;
+  }else{
+    const d=$("premiumDate").value;
+    if(!d) return toast("Выберите дату окончания","bad");
+    until=new Date(d+"T23:59:59").getTime();
+    if(!Number.isFinite(until)||until<=Date.now()) return toast("Дата должна быть в будущем","bad");
+  }
+  if(!await askConfirm("Выдать NeoStyle PLUS?",`Пользователь: ${login}\nСрок: ${until>=PREMIUM_FOREVER_TS-1000000?"Навсегда":fmtDate(until)}`,"Выдать","warn")) return;
+  try{
+    await update(ref(db,`users/${login}`),{themeSubUntil:until,themeSubForever:term==="forever",themeSubGrantedBy:"admin",themeSubUpdatedAt:Date.now()});
+    logAction("premiumGrant",`${login} до ${until>=PREMIUM_FOREVER_TS-1000000?"навсегда":fmtDate(until)}`);
+    toast("Премиум выдан");
+    renderPremium();
+  }catch(e){toast("Не удалось выдать премиум: "+e.message,"bad");}
+};
+async function revokePremium(login){
+  if(!await askConfirm("Снять премиум?",`У пользователя ${login} отключится NeoStyle PLUS.`,"Снять")) return;
+  try{
+    await update(ref(db,`users/${login}`),{themeSubUntil:0,themeSubForever:false,themeSubUpdatedAt:Date.now()});
+    logAction("premiumRevoke",login); toast("Премиум снят"); renderPremium();
+  }catch(e){toast("Ошибка: "+e.message,"bad");}
+}
+$("premiumRecipientSave").onclick=async()=>{
+  const login=$("premiumRecipient").value;
+  if(login && !allUsers[login]) return toast("Такого пользователя нет","bad");
+  try{
+    await set(ref(db,"premiumSettings/recipientLogin"),login||"");
+    logAction("premiumRecipient",login||"не выбран");
+    $("premiumRecipientInfo").textContent=login?`Сейчас выбран получатель: ${login}`:"Получатель не выбран.";
+    toast("Получатель сохранён");
+  }catch(e){toast("Не удалось сохранить: "+e.message,"bad");}
+};
+
 /* ============ SHOPS ============ */
 $("shopSearch").oninput = debounce(()=>renderShops());
 $("shopSort").onchange = () => renderShops();
