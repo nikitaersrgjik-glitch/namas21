@@ -261,6 +261,10 @@
 .admin-user-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 .admin-avatar-preview{width:104px;height:104px;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin:0 auto 10px;background:linear-gradient(135deg,#d1fae5,#6ee7b7);color:#065f46;font-size:36px;font-weight:900;border:3px solid #a7f3d0;box-shadow:0 8px 24px #04785720}
 .admin-avatar-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.neo-admin-verified{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;flex:0 0 17px;border-radius:50%;background:linear-gradient(145deg,#38a8ff,#1768e8);border:1.5px solid #d9efff;color:#fff;box-shadow:0 2px 9px #2588ff55;vertical-align:middle}
+.neo-admin-verified svg{width:10px;height:10px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.neo-verify-btn{min-width:118px}
+.neo-verify-btn.is-on{background:linear-gradient(135deg,#2563eb,#60a5fa);color:white;box-shadow:0 4px 12px #2563eb35}
 </style>
 </head>
 <body>
@@ -388,6 +392,8 @@
             <option value="active">Активные</option>
             <option value="shop">С магазином</option>
             <option value="noadmin">Без магазина</option>
+            <option value="verified">С галочкой</option>
+            <option value="unverified">Без галочки</option>
           </select>
           <select id="userSort">
             <option value="login">По логину</option>
@@ -1212,6 +1218,8 @@ function renderUsers(){
   if(filter === "active") arr = arr.filter(u=>!u.blocked);
   if(filter === "shop") arr = arr.filter(u=>allShops[u.login]);
   if(filter === "noadmin") arr = arr.filter(u=>!allShops[u.login]);
+  if(filter === "verified") arr = arr.filter(u=>u.verified === true || u.verified === "true");
+  if(filter === "unverified") arr = arr.filter(u=>!(u.verified === true || u.verified === "true"));
   if(sort === "login") arr.sort((a,b)=>a.login.localeCompare(b.login));
   if(sort === "balance") arr.sort((a,b)=>(b.balance||0)-(a.balance||0));
   if(sort === "createdAt") arr.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
@@ -1223,15 +1231,17 @@ function renderUsers(){
   }
   list.innerHTML = `
     <div class="tbl-wrap"><table class="tbl">
-      <thead><tr><th>Логин</th><th>Карта</th><th>Баланс</th><th>Магазин</th><th>Статус</th><th style="text-align:right">Действия</th></tr></thead>
+      <thead><tr><th>Логин</th><th>Карта</th><th>Баланс</th><th>Магазин</th><th>Галочка</th><th>Статус</th><th style="text-align:right">Действия</th></tr></thead>
       <tbody>${arr.map(u=>`
         <tr>
           <td data-label="Логин"><div style="display:flex;align-items:center;gap:9px"><span class="admin-user-avatar">${adminAvatarMarkup(u)}</span><div><b>${escapeHtml(u.login)}</b>${u.createdAt?`<div class="muted" style="font-size:10px">${fmtDate(u.createdAt)}</div>`:""}</div></div></td>
           <td data-label="Карта" class="mono">${fmtCard(u.card||"")}</td>
           <td data-label="Баланс"><b class="accent">${fmtMoney(u.balance||0)}</b></td>
           <td data-label="Магазин">${allShops[u.login] ? `<span class="badge purple">${escapeHtml(allShops[u.login].name)}</span>` : `<span class="muted">—</span>`}</td>
+          <td data-label="Галочка">${(u.verified === true || u.verified === "true") ? `<span class="badge blue"><span class="neo-admin-verified" style="width:13px;height:13px;flex-basis:13px;margin-right:5px"><svg viewBox="0 0 12 12"><path d="M2.5 6.2 4.8 8.3 9.5 3.8"/></svg></span>Подтверждён</span>` : `<span class="muted">Нет</span>`}</td>
           <td data-label="Статус">${u.blocked ? `<span class="badge bad">BLK</span>` : `<span class="badge ok">OK</span>`}</td>
           <td class="actions">
+            <button class="small secondary neo-verify-btn ${(u.verified === true || u.verified === "true") ? "is-on" : ""}" data-act="verify" data-login="${escapeHtml(u.login)}">${(u.verified === true || u.verified === "true") ? "✓ Галочка есть" : "✓ Выдать галочку"}</button>
             <button class="small secondary" data-act="view" data-login="${escapeHtml(u.login)}">Карточка</button>
             <button class="small" data-act="balance" data-login="${escapeHtml(u.login)}">+₽/−₽</button>
             <button class="small secondary" data-act="setbal" data-login="${escapeHtml(u.login)}">=</button>
@@ -1246,6 +1256,16 @@ function renderUsers(){
 
 async function userAction(act, login){
   const u = allUsers[login]; if(!u) return;
+  if(act === "verify"){
+    const next = !(u.verified === true || u.verified === "true");
+    try{
+      await update(ref(db,`users/${login}`), {verified: next});
+      logAction("verified", `${login} → ${next ? "галочка выдана" : "галочка снята"}`);
+      toast(next ? `Галочка выдана: ${login}` : `Галочка снята: ${login}`);
+      renderUsers();
+    }catch(e){ toast("Не удалось изменить галочку: "+e.message,"bad"); }
+    return;
+  }
   if(act === "view") return openUserCard(login);
   if(act === "balance") return openBalanceEditor(login);
   if(act === "setbal") return openSetBalance(login);
